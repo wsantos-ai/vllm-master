@@ -1,0 +1,357 @@
+== sabdiia01  2026-11-30T11:10:04-03:00  Q1: cluster depois da queda de energia (só leitura)
+
+### 1. nós
+NAME        STATUS   ROLES           AGE   VERSION   INTERNAL-IP      EXTERNAL-IP   OS-IMAGE                  KERNEL-VERSION                             CONTAINER-RUNTIME
+sabdiia01   Ready    control-plane   76d   v1.37.3   192.168.50.151   <none>        Oracle Linux Server 9.9   6.12.0-208.112.5.4.el9uek.x86_64 (amd64)   containerd://2.4.2
+sabdiia02   Ready    control-plane   76d   v1.37.3   192.168.50.152   <none>        Oracle Linux Server 9.9   6.12.0-208.112.5.4.el9uek.x86_64 (amd64)   containerd://2.4.2
+sabdiia03   Ready    control-plane   76d   v1.37.3   192.168.50.150   <none>        Oracle Linux Server 9.9   6.12.0-208.112.5.4.el9uek.x86_64 (amd64)   containerd://2.4.2
+
+### 1b. condições, taints, cordon
+Name:               sabdiia01
+                    node.alpha.kubernetes.io/ttl: 0
+Taints:             <none>
+Unschedulable:      false
+  NetworkUnavailable   False   Mon, 30 Nov 2026 10:31:29 -0300   Mon, 30 Nov 2026 10:31:29 -0300   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Mon, 30 Nov 2026 11:05:56 -0300   Mon, 30 Nov 2026 10:31:03 -0300   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Mon, 30 Nov 2026 11:05:56 -0300   Mon, 30 Nov 2026 10:31:03 -0300   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Mon, 30 Nov 2026 11:05:56 -0300   Mon, 30 Nov 2026 10:31:03 -0300   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Mon, 30 Nov 2026 11:05:56 -0300   Mon, 30 Nov 2026 10:31:03 -0300   KubeletReady                 kubelet is posting ready status
+Name:               sabdiia02
+                    node.alpha.kubernetes.io/ttl: 0
+Taints:             <none>
+Unschedulable:      false
+  NetworkUnavailable   False   Mon, 30 Nov 2026 10:04:15 -0300   Mon, 30 Nov 2026 10:04:15 -0300   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Mon, 30 Nov 2026 11:05:03 -0300   Mon, 30 Nov 2026 10:04:08 -0300   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Mon, 30 Nov 2026 11:05:03 -0300   Mon, 30 Nov 2026 10:04:08 -0300   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Mon, 30 Nov 2026 11:05:03 -0300   Mon, 30 Nov 2026 10:04:08 -0300   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Mon, 30 Nov 2026 11:05:03 -0300   Mon, 30 Nov 2026 10:43:08 -0300   KubeletReady                 kubelet is posting ready status
+Name:               sabdiia03
+                    node.alpha.kubernetes.io/ttl: 0
+Taints:             <none>
+Unschedulable:      false
+  NetworkUnavailable   False   Fri, 27 Nov 2026 19:57:57 -0300   Fri, 27 Nov 2026 19:57:57 -0300   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Mon, 30 Nov 2026 11:08:25 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Mon, 30 Nov 2026 11:08:25 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Mon, 30 Nov 2026 11:08:25 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Mon, 30 Nov 2026 11:08:25 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletReady                 kubelet is posting ready status
+
+### 2. GPU anunciada (capacity/allocatable) e rótulos do GFD
+NODE        GPU_CAP   GPU_ALLOC
+sabdiia01   1         1
+sabdiia02   1         1
+sabdiia03   1         1
+NAME        STATUS   ROLES           AGE   VERSION   GPU.PRESENT   GPU.COUNT   GPU.PRODUCT
+sabdiia01   Ready    control-plane   76d   v1.37.3   true          1           Tesla-V100S-PCIE-32GB
+sabdiia02   Ready    control-plane   76d   v1.37.3   true          1           Tesla-V100S-PCIE-32GB
+sabdiia03   Ready    control-plane   76d   v1.37.3   true          1           Tesla-V100S-PCIE-32GB
+
+### 2b. reservado por nó (Requests Limits)
+Name:               sabdiia01
+  cpu                9135m (32%)   16600m (59%)
+  memory             33220Mi (6%)  67260Mi (13%)
+  nvidia.com/gpu     1             1
+Name:               sabdiia02
+  cpu                13645m (48%)   25100m (89%)
+  memory             46134Mi (10%)  97476Mi (22%)
+  nvidia.com/gpu     1              1
+Name:               sabdiia03
+  cpu                9285m (33%)   16600m (59%)
+  memory             33590Mi (7%)  68730Mi (15%)
+  nvidia.com/gpu     1             1
+
+### 2c. pods que pedem GPU
+NS               POD                                                           NODE        PHASE       GPU
+vllms            vllm-server-8bc76db4-m5l9n                                    sabdiia03   Running     1
+vllms            vllm-server-8bc76db4-npqk8                                    sabdiia01   Running     1
+vllms            vllm-server-8bc76db4-vf442                                    sabdiia02   Running     1
+
+### 3. vllms
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                  SELECTOR
+deployment.apps/embeddings-bge-m3   1/1     1            1           17d   tei          ghcr.io/huggingface/text-embeddings-inference:cpu-1.9   app=embeddings
+deployment.apps/vllm-server         2/3     3            2           23d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server
+
+NAME                                           DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                                                  SELECTOR
+replicaset.apps/embeddings-bge-m3-69d45887b5   1         1         1       17d   tei          ghcr.io/huggingface/text-embeddings-inference:cpu-1.9   app=embeddings,pod-template-hash=69d45887b5
+replicaset.apps/vllm-server-58699c67bf         0         0         0       22d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server,pod-template-hash=58699c67bf
+replicaset.apps/vllm-server-78bbbb846f         0         0         0       23d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server,pod-template-hash=78bbbb846f
+replicaset.apps/vllm-server-8bc76db4           3         3         2       17d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server,pod-template-hash=8bc76db4
+NAME                                 READY   STATUS    RESTARTS   AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+embeddings-bge-m3-69d45887b5-q5dzm   1/1     Running   0          89m     10.244.182.136   sabdiia02   <none>           <none>
+vllm-server-8bc76db4-m5l9n           1/1     Running   0          2d16h   10.244.50.185    sabdiia03   <none>           <none>
+vllm-server-8bc76db4-npqk8           1/1     Running   0          89m     10.244.179.101   sabdiia01   <none>           <none>
+vllm-server-8bc76db4-vf442           0/1     Running   0          2m42s   10.244.182.186   sabdiia02   <none>           <none>
+Waiting for deployment "vllm-server" rollout to finish: 2 of 3 updated replicas are available...
+error: timed out waiting for the condition
+
+### 3b. describe dos pods vllm-server que não estão Running e prontos
+--- vllm-server-8bc76db4-vf442
+Name:             vllm-server-8bc76db4-vf442
+Namespace:        vllms
+Priority:         0
+Service Account:  default
+Node:             sabdiia02/192.168.50.152
+Start Time:       Mon, 30 Nov 2026 11:07:37 -0300
+Labels:           app=vllm-server
+                  decisao=d-05
+                  pod-template-hash=8bc76db4
+Annotations:      cni.projectcalico.org/containerID: 0644f5b94deeb7a2b24137bf8e0b02c29225e10e0a2621027546b06a4d2d6132
+                  cni.projectcalico.org/podIP: 10.244.182.186/32
+                  cni.projectcalico.org/podIPs: 10.244.182.186/32
+                  k8s.v1.cni.cncf.io/network-status:
+                    [{
+                        "name": "k8s-pod-network",
+                        "ips": [
+                            "10.244.182.186"
+                        ],
+                        "default": true,
+                        "dns": {}
+                    }]
+Status:           Running
+IP:               10.244.182.186
+IPs:
+  IP:           10.244.182.186
+Controlled By:  ReplicaSet/vllm-server-8bc76db4
+Containers:
+  vllm:
+    Container ID:  containerd://4ca12cee0fe01371e9779263022ea1a03bd5843f009efeece534ea9af177eb61
+    Image:         vllm/vllm-openai:v0.19.1
+    Image ID:      docker.io/vllm/vllm-openai@sha256:2622f38a0aa646c15ccc27bd5033911a58fd94ac69fd8f86aba0692d77cfe5b9
+    Port:          8000/TCP (http)
+    Host Port:     0/TCP (http)
+    Command:
+      /bin/bash
+      -c
+    Args:
+      set -e
+      P=$(python3 -c "from huggingface_hub import snapshot_download as s; print(s('mistralai/Mistral-Nemo-Instruct-2407', local_files_only=True))")
+      echo "pesos em $P"
+      exec vllm serve "$P" --served-model-name mistralai/Mistral-Nemo-Instruct-2407 --dtype float16 --max-model-len 32768 --gpu-memory-utilization 0.93 --generation-config vllm --tokenizer_mode mistral --config_format mistral --load_format mistral --enable-auto-tool-choice --tool-call-parser mistral --disable-fastapi-docs --host 0.0.0.0 --port 8000
+      
+    State:          Running
+      Started:      Mon, 30 Nov 2026 11:07:38 -0300
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:             16
+      memory:          64Gi
+      nvidia.com/gpu:  1
+    Requests:
+      cpu:             8
+      memory:          32Gi
+      nvidia.com/gpu:  1
+    Liveness:          http-get http://:8000/health delay=0s timeout=1s period=30s successThreshold=1 failureThreshold=3
+    Readiness:         http-get http://:8000/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Startup:           http-get http://:8000/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=90
+    Environment:
+      HF_HOME:         /hf-cache
+      HF_HUB_OFFLINE:  1
+      VLLM_API_KEY:    <set to the key 'VLLM_API_KEY' in secret 'vllm-nemo-api-key'>  Optional: false
+    Mounts:
+      /dev/shm from shm (rw)
+      /hf-cache from pesos-local (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  pesos-local:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/lib/vllm-estudo/hf-cache
+    HostPathType:  Directory
+  shm:
+    Type:        EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:      Memory
+    SizeLimit:   8Gi
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age                  From               Message
+  ----     ------            ----                 ----               -------
+  Warning  FailedScheduling  2m47s                default-scheduler  0/3 nodes are available: 3 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 3 No preemption victims found for incoming pod.
+  Normal   Scheduled         2m33s                default-scheduler  Successfully assigned vllms/vllm-server-8bc76db4-vf442 to sabdiia02
+  Normal   AddedInterface    2m32s                multus             Add eth0 [10.244.182.186/32] from k8s-pod-network
+  Normal   Pulled            2m32s                kubelet            spec.containers{vllm}: Container image "vllm/vllm-openai:v0.19.1" already present on machine and can be accessed by the pod
+  Normal   Created           2m32s                kubelet            spec.containers{vllm}: Container created
+  Normal   Started           2m32s                kubelet            spec.containers{vllm}: Container started
+  Warning  Unhealthy         3s (x15 over 2m23s)  kubelet            spec.containers{vllm}: Startup probe failed: Get "http://10.244.182.186:8000/health": dial tcp 10.244.182.186:8000: connect: connection refused
+
+### 3c. réplicas Running: reinícios e últimas linhas do log
+--- vllm-server-8bc76db4-m5l9n
+(APIServer pid=1) INFO:     192.168.50.150:59568 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:46172 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:48802 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:60138 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:37326 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:37332 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:37816 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:47722 - "GET /metrics HTTP/1.1" 200 OK
+--- vllm-server-8bc76db4-npqk8
+(APIServer pid=1) INFO:     192.168.50.151:39304 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.151:39316 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.151:35428 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:47652 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.151:42034 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:47822 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.151:59196 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.151:59200 - "GET /health HTTP/1.1" 200 OK
+--- vllm-server-8bc76db4-vf442
+(APIServer pid=1) INFO 11-30 14:10:08 [launcher.py:46] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=1) INFO 11-30 14:10:08 [launcher.py:46] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=1) INFO 11-30 14:10:08 [launcher.py:46] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=1) INFO 11-30 14:10:08 [launcher.py:46] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=1) INFO 11-30 14:10:08 [launcher.py:46] Route: /v1/completions/render, Methods: POST
+(APIServer pid=1) INFO:     Started server process [1]
+(APIServer pid=1) INFO:     Waiting for application startup.
+(APIServer pid=1) INFO:     Application startup complete.
+
+### 4. pods fora do normal em todos os namespaces (não Running/pronto, nem Completed)
+vllms            vllm-server-8bc76db4-vf442                                    0/1   Running     0                 2m48s   10.244.182.186   sabdiia02   <none>   <none>
+
+### 5. GPU Operator
+NAME                                                          READY   STATUS      RESTARTS          AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+gpu-feature-discovery-4clhh                                   1/1     Running     1 (67m ago)       2d16h   10.244.182.185   sabdiia02   <none>           <none>
+gpu-feature-discovery-7z8vv                                   1/1     Running     710 (2d19h ago)   73d     10.244.50.177    sabdiia03   <none>           <none>
+gpu-feature-discovery-9q4lm                                   1/1     Running     10 (39m ago)      73d     10.244.179.86    sabdiia01   <none>           <none>
+gpu-operator-7f78c85f6d-z752b                                 1/1     Running     0                 31m     10.244.182.164   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       1/1     Running     0                 31m     10.244.182.160   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   1/1     Running     0                 31m     10.244.182.151   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-worker-4rf4k              1/1     Running     1 (67m ago)       2d16h   10.244.182.144   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-worker-9lxsb              1/1     Running     24 (2d15h ago)    73d     10.244.50.161    sabdiia03   <none>           <none>
+gpu-operator-node-feature-discovery-worker-gpfw9              1/1     Running     13 (39m ago)      73d     10.244.179.123   sabdiia01   <none>           <none>
+nvidia-container-toolkit-daemonset-4l7fg                      1/1     Running     9 (39m ago)       73d     10.244.179.109   sabdiia01   <none>           <none>
+nvidia-container-toolkit-daemonset-9n2rj                      1/1     Running     6 (2d15h ago)     73d     10.244.50.155    sabdiia03   <none>           <none>
+nvidia-container-toolkit-daemonset-ct76m                      1/1     Running     8 (67m ago)       73d     10.244.182.162   sabdiia02   <none>           <none>
+nvidia-cuda-validator-96g7q                                   0/1     Completed   0                 6m7s    10.244.182.182   sabdiia02   <none>           <none>
+nvidia-cuda-validator-d26xd                                   0/1     Completed   0                 2d14h   10.244.50.175    sabdiia03   <none>           <none>
+nvidia-cuda-validator-xffkc                                   0/1     Completed   0                 32m     10.244.179.97    sabdiia01   <none>           <none>
+nvidia-dcgm-exporter-2x9sr                                    1/1     Running     5 (2d19h ago)     73d     10.244.50.159    sabdiia03   <none>           <none>
+nvidia-dcgm-exporter-lfnzq                                    1/1     Running     8 (67m ago)       73d     10.244.182.176   sabdiia02   <none>           <none>
+nvidia-dcgm-exporter-xglh6                                    1/1     Running     9 (39m ago)       73d     10.244.179.88    sabdiia01   <none>           <none>
+nvidia-device-plugin-daemonset-2wxf2                          1/1     Running     9 (39m ago)       73d     10.244.179.125   sabdiia01   <none>           <none>
+nvidia-device-plugin-daemonset-82jth                          1/1     Running     8 (67m ago)       73d     10.244.182.135   sabdiia02   <none>           <none>
+nvidia-device-plugin-daemonset-95b8n                          1/1     Running     5 (2d19h ago)     73d     10.244.50.187    sabdiia03   <none>           <none>
+nvidia-operator-validator-dzrm2                               1/1     Running     4 (2d19h ago)     73d     10.244.50.183    sabdiia03   <none>           <none>
+nvidia-operator-validator-m7zpz                               1/1     Running     7 (67m ago)       73d     10.244.182.159   sabdiia02   <none>           <none>
+nvidia-operator-validator-zcqsk                               1/1     Running     9 (39m ago)       73d     10.244.179.83    sabdiia01   <none>           <none>
+
+### 6. plano de controle e rede
+NAME                                      READY   STATUS    RESTARTS         AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+calico-kube-controllers-d6d96dd49-2b9sh   1/1     Running   0                56m     10.244.182.155   sabdiia02   <none>           <none>
+calico-node-64shr                         1/1     Running   14 (39m ago)     76d     192.168.50.151   sabdiia01   <none>           <none>
+calico-node-fz4fl                         1/1     Running   11 (2d15h ago)   76d     192.168.50.150   sabdiia03   <none>           <none>
+calico-node-s4gsm                         1/1     Running   14 (67m ago)     76d     192.168.50.152   sabdiia02   <none>           <none>
+coredns-559f6c778d-7r5vh                  1/1     Running   0                56m     10.244.50.181    sabdiia03   <none>           <none>
+coredns-559f6c778d-mg6kx                  1/1     Running   0                56m     10.244.182.169   sabdiia02   <none>           <none>
+csi-nfs-controller-5fd76597f9-qpgh7       5/5     Running   0                90m     192.168.50.150   sabdiia03   <none>           <none>
+csi-nfs-node-h28xj                        3/3     Running   45 (67m ago)     76d     192.168.50.152   sabdiia02   <none>           <none>
+csi-nfs-node-nrz8q                        3/3     Running   46 (39m ago)     76d     192.168.50.151   sabdiia01   <none>           <none>
+csi-nfs-node-pqm4t                        3/3     Running   36 (2d15h ago)   76d     192.168.50.150   sabdiia03   <none>           <none>
+etcd-sabdiia01                            1/1     Running   17 (39m ago)     76d     192.168.50.151   sabdiia01   <none>           <none>
+etcd-sabdiia02                            1/1     Running   170 (67m ago)    76d     192.168.50.152   sabdiia02   <none>           <none>
+etcd-sabdiia03                            1/1     Running   16 (2d15h ago)   76d     192.168.50.150   sabdiia03   <none>           <none>
+kube-apiserver-sabdiia01                  1/1     Running   24 (39m ago)     76d     192.168.50.151   sabdiia01   <none>           <none>
+kube-apiserver-sabdiia02                  1/1     Running   215 (67m ago)    76d     192.168.50.152   sabdiia02   <none>           <none>
+kube-apiserver-sabdiia03                  1/1     Running   8 (2d15h ago)    38d     192.168.50.150   sabdiia03   <none>           <none>
+kube-controller-manager-sabdiia01         1/1     Running   15 (39m ago)     76d     192.168.50.151   sabdiia01   <none>           <none>
+kube-controller-manager-sabdiia02         1/1     Running   15 (67m ago)     76d     192.168.50.152   sabdiia02   <none>           <none>
+kube-controller-manager-sabdiia03         1/1     Running   16 (2d15h ago)   76d     192.168.50.150   sabdiia03   <none>           <none>
+kube-multus-ds-c9z4g                      1/1     Running   0                6m26s   192.168.50.150   sabdiia03   <none>           <none>
+kube-multus-ds-hkk4p                      1/1     Running   0                6m38s   192.168.50.151   sabdiia01   <none>           <none>
+kube-multus-ds-l5j4q                      1/1     Running   0                6m14s   192.168.50.152   sabdiia02   <none>           <none>
+kube-proxy-jr9r5                          1/1     Running   15 (39m ago)     76d     192.168.50.151   sabdiia01   <none>           <none>
+kube-proxy-jzncl                          1/1     Running   15 (67m ago)     76d     192.168.50.152   sabdiia02   <none>           <none>
+kube-proxy-vp5w2                          1/1     Running   12 (2d15h ago)   76d     192.168.50.150   sabdiia03   <none>           <none>
+kube-scheduler-sabdiia01                  1/1     Running   17 (39m ago)     76d     192.168.50.151   sabdiia01   <none>           <none>
+kube-scheduler-sabdiia02                  1/1     Running   15 (67m ago)     76d     192.168.50.152   sabdiia02   <none>           <none>
+kube-scheduler-sabdiia03                  1/1     Running   18 (2d15h ago)   76d     192.168.50.150   sabdiia03   <none>           <none>
+metrics-server-55df8bfccb-hg4hj           1/1     Running   0                56m     10.244.182.142   sabdiia02   <none>           <none>
+whereabouts-22qrd                         1/1     Running   3 (39m ago)      32d     192.168.50.151   sabdiia01   <none>           <none>
+whereabouts-kfnkt                         1/1     Running   2 (67m ago)      32d     192.168.50.152   sabdiia02   <none>           <none>
+whereabouts-xqxqb                         1/1     Running   2 (2d15h ago)    32d     192.168.50.150   sabdiia03   <none>           <none>
+(linha acima vazia = Calico, MetalLB e CoreDNS todos Running)
+
+### 7. Services LoadBalancer (EXTERNAL-IP <pending> = MetalLB não entregou)
+NAMESPACE        NAME                                                 TYPE           CLUSTER-IP       EXTERNAL-IP      PORT(S)                         AGE
+kong             kong-gateway-proxy                                   LoadBalancer   10.98.30.231     192.168.50.161   80:30791/TCP,443:30659/TCP      76d
+monitoring       monitoring-grafana                                   LoadBalancer   10.110.254.9     192.168.50.162   80:30351/TCP                    76d
+
+### 8. PVC e PV
+NAMESPACE    NAME                                                                                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS           VOLUMEATTRIBUTESCLASS   AGE
+default      hf-cache                                                                                                 Bound    pvc-fcb1d657-7671-4bce-9ddc-cfbdc7742282   50Gi       RWX            nfs-storage            <unset>                 76d
+default      pvc-teste                                                                                                Bound    pvc-79fe274d-0344-4610-a790-e7ad3642f593   10Gi       RWX            nfs-storage            <unset>                 76d
+monitoring   prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-0   Bound    d05-prometheus-sabdiia03                   50Gi       RWO            d05-local-prometheus   <unset>                 19d
+vllms        hf-cache                                                                                                 Bound    pvc-6687e544-29a1-4332-aa60-fb56266efdb5   200Gi      RWX            nfs-storage            <unset>                 73d
+vllms        hf-cache-pvc                                                                                             Bound    pvc-a7f2ab11-699a-45b2-9575-df3715d62e25   50Gi       RWX            nfs-storage            <unset>                 32d
+vllms        open-webui-data                                                                                          Bound    pvc-813d89c1-a804-4d59-8d8a-a160ae08b987   20Gi       RWX            nfs-storage            <unset>                 69d
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS     CLAIM                                                                                                               STORAGECLASS           VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-37b77479-9a1c-41dc-861c-868b0a949d4e   50Gi       RWX            Retain           Released   vllms/hf-cache-pvc                                                                                                  nfs-storage            <unset>                          32d
+pvc-5ff9095f-5c83-452b-a638-7549f5dc9ab1   200Gi      RWX            Retain           Released   default/hf-cache                                                                                                    nfs-storage            <unset>                          76d
+pvc-dc6eee27-f4ee-45ff-a6cb-ee6157040e27   50Gi       RWX            Retain           Released   vllms/hf-cache-pvc                                                                                                  nfs-storage            <unset>                          32d
+pvc-eea3f95a-0721-40d0-aecd-7466be2f88bb   50Gi       RWX            Retain           Released   vllms/hf-cache-pvc                                                                                                  nfs-storage            <unset>                          32d
+
+### 9. eventos Warning (últimos 60)
+gpu-operator     30m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "56d76c401b3d8a381fc4e03a61be25
+gpu-operator     30m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "bb838dde0a98646fbecc87163f67ad
+gpu-operator     29m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "47a5a2ec0dba3ab19b399864a83058
+gpu-operator     29m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "a26234475ca53eb2b50408a6e88802
+gpu-operator     29m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "80b8a0a96a51ea7f24690ae0e8e7fa
+vllms            28m         Warning   Unhealthy                pod/vllm-server-8bc76db4-npqk8                                    Startup probe failed: Get "http://10.244.179.101:8000/health": dial tcp 10.244.179.101:8000: connect: connection refused
+gpu-operator     28m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "347cd862cf9af6cc9bc7b82bbb111c
+gpu-operator     28m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "b22ca83e735dd8ae88b3a12bb4de48
+gpu-operator     28m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "8bd1c23eff415972f5e701818f8ec5
+gpu-operator     28m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "e34fdd276ceaf495fb4f82e1025fb9
+gpu-operator     27m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "65c1cc3b0da290f6b04e8e23b07bf2
+gpu-operator     27m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "676d71eae0f2fb1096f741505425bf
+vllms            27m         Warning   FailedScheduling         pod/vllm-server-8bc76db4-rt5r2                                    0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1
+gpu-operator     26m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "8928bef88ad84e10766714adb0a9a9
+gpu-operator     25m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "24c4c8594cda861861b543637cbdda
+gpu-operator     25m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "ff9a91c4fbee5a1b53e32ed18c8c57
+gpu-operator     24m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "1361b11a6d188af13f8a56cfefdfc8
+gpu-operator     24m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "0b53113cc1bc1fca31b678a57084b2
+gpu-operator     24m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "33afe4da77e2f26c05184f3533f63b
+gpu-operator     23m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "ea74ead68a55d2d45c4b43f0148dd0
+gpu-operator     23m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "d601b696aa8eb3fbefbea60a98bd2f
+gpu-operator     23m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "36650f3841d21ed93c9a506cc0657d
+gpu-operator     22m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "6e1dc23fc2111290b2f15037c81a37
+gpu-operator     22m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "57ee25f505e11a54d871d603dd7d9b
+gpu-operator     22m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "01a27d902422c6fac085abd3539dee
+gpu-operator     21m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "1d94631af5908246e63db089e3b028
+gpu-operator     21m         Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "dbb0b45840c7017fbd627d6b38ef19
+gpu-operator     21m         Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "f621da94036ddfc4de8e4e1a2d94df
+gpu-operator     11m         Warning   FailedCreatePodSandBox   pod/gpu-feature-discovery-4clhh                                   (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     11m         Warning   FailedCreatePodSandBox   pod/nvidia-operator-validator-m7zpz                               (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     11m         Warning   FailedCreatePodSandBox   pod/nvidia-device-plugin-daemonset-82jth                          (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+vllms            10m         Warning   FailedCreatePodSandBox   pod/embeddings-bge-m3-69d45887b5-q5dzm                            (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+monitoring       9m50s       Warning   FailedCreatePodSandBox   pod/monitoring-kube-prometheus-operator-6746f685b-nksqc           (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+kong             9m49s       Warning   FailedCreatePodSandBox   pod/kong-controller-76f66d77f-8j9pw                               (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+kube-system      9m47s       Warning   FailedCreatePodSandBox   pod/calico-kube-controllers-d6d96dd49-2b9sh                       (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+monitoring       9m47s       Warning   FailedCreatePodSandBox   pod/monitoring-kube-state-metrics-78fd56fc4b-5mvf7                (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+metallb-system   9m46s       Warning   FailedCreatePodSandBox   pod/controller-5d66678cc4-lcgsw                                   (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     9m46s       Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-596d8bc6c8-6mjwp   (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+cert-manager     9m46s       Warning   FailedCreatePodSandBox   pod/cert-manager-cainjector-557444dc8d-ttvqw                      (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+kube-system      9m42s       Warning   BackOff                  pod/kube-multus-ds-bj789                                          Back-off restarting failed container kube-multus in pod kube-multus-ds-bj789_kube-system(9f5d382c-bb40-40e9-87b5-e76ace2a1bc9)
+cert-manager     9m39s       Warning   FailedCreatePodSandBox   pod/cert-manager-bc8ddc9f6-rrhsm                                  (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     9m39s       Warning   FailedCreatePodSandBox   pod/gpu-operator-d57f6db6b-6f4xz                                  (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+monitoring       9m38s       Warning   FailedCreatePodSandBox   pod/monitoring-grafana-768ddfc4d-5xd7g                            (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     9m38s       Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-5f9c65779c-8h9r4       (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+kong             9m37s       Warning   FailedCreatePodSandBox   pod/kong-gateway-5f88dd7bcd-xcw7t                                 (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+cert-manager     9m36s       Warning   FailedCreatePodSandBox   pod/cert-manager-webhook-bf7f8b575-5rgpm                          (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+kube-system      9m35s       Warning   FailedCreatePodSandBox   pod/coredns-559f6c778d-mg6kx                                      (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+kube-system      9m32s       Warning   FailedCreatePodSandBox   pod/metrics-server-55df8bfccb-hg4hj                               (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     6m44s       Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     6m44s       Warning   FailedCreatePodSandBox   pod/gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+gpu-operator     6m44s       Warning   FailedCreatePodSandBox   pod/gpu-operator-7f78c85f6d-z752b                                 (combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox
+vllms            6m2s        Warning   FailedScheduling         pod/vllm-server-8bc76db4-rt5r2                                    0/3 nodes are available: 3 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for sched
+monitoring       6m          Warning   announceFailed           service/monitoring-grafana                                        the interfaces specified by LB IP "192.168.50.162" doesn't exist in assigned node "sabdiia03" with protocol "layer2"
+vllms            5m45s       Warning   Unhealthy                pod/embeddings-bge-m3-69d45887b5-q5dzm                            Startup probe failed: dial tcp 10.244.182.136:8080: connect: connection refused
+kong             5m43s       Warning   Unhealthy                pod/kong-controller-76f66d77f-8j9pw                               Readiness probe failed: Get "http://10.244.182.184:10254/readyz": dial tcp 10.244.182.184:10254: connect: connection refused
+kong             5m30s       Warning   Unhealthy                pod/kong-gateway-5f88dd7bcd-xcw7t                                 Readiness probe failed: HTTP probe failed with statuscode: 503
+kong             5m10s       Warning   announceFailed           service/kong-gateway-proxy                                        the interfaces specified by LB IP "192.168.50.161" doesn't exist in assigned node "sabdiia02" with protocol "layer2"
+vllms            2m48s       Warning   Unhealthy                pod/vllm-server-8bc76db4-rt5r2                                    Startup probe failed: Get "http://10.244.182.175:8000/health": dial tcp 10.244.182.175:8000: connect: connection refused
+vllms            2m48s       Warning   FailedScheduling         pod/vllm-server-8bc76db4-vf442                                    0/3 nodes are available: 3 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 3 No preemption victims found for inc
+vllms            4s          Warning   Unhealthy                pod/vllm-server-8bc76db4-vf442                                    Startup probe failed: Get "http://10.244.182.186:8000/health": dial tcp 10.244.182.186:8000: connect: connection refused

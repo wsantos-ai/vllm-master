@@ -16,18 +16,25 @@
 #     smtp_auth_password_file, smtp_require_tls; email_configs[].to, send_resolved (padrão false).
 # O Helm junta mapas e troca listas: route.routes e receivers abaixo substituem as listas do chart, por isso repetem a
 #   rota do Watchdog e o receiver 'null'. global e inhibit_rules do chart continuam.
-# A SENHA NÃO ESTÁ AQUI: fica no Secret d05-alertmanager-smtp (chave "password"), criado pelo Bloco M a partir de
-#   credenciais-email.txt, que fica fora do repositório (.gitignore).
+# 2026-11-17 (pedido do usuário): smtp.abdi.com.br:25, sem autenticação (antes correio.abdi.com.br:587, STARTTLS, com
+#   usuário noreply@abdi.com.br e senha). Bloco M5. Conferido no código da v0.34.0 (notify/email/email.go, 2026-11-17):
+#   - AuthUsername vazio -> auth() devolve nil e o Alertmanager não autentica, mesmo se o servidor anunciar AUTH;
+#   - STARTTLS só é tentado com require_tls true ("if *n.conf.RequireTLS && !useImplicitTLS"); com true e servidor
+#     sem STARTTLS, o envio falha. Por isso smtp_require_tls: false: a mensagem vai sem TLS pela rede interna.
+#   - as chaves de autenticação vão como "" (vazio): com --reuse-values, a chave ausente continua com o valor da revisão
+#     anterior, e null também. O M5 (revisão 8) mandou null e a configuração carregada manteve usuário e senha
+#     (logs-analysis/d05-m5-sabdiia01-2026-11-17-1750.log). Com "", AuthUsername fica vazio e o Alertmanager não autentica.
+# O Secret d05-alertmanager-smtp continua montado (não é mais lido): deixa o desfazer ser só um helm rollback.
 alertmanager:
   alertmanagerSpec:
     secrets: [d05-alertmanager-smtp]
   config:
     global:
-      smtp_smarthost: correio.abdi.com.br:587
+      smtp_smarthost: smtp.abdi.com.br:25
       smtp_from: noreply@abdi.com.br
-      smtp_auth_username: noreply@abdi.com.br
-      smtp_auth_password_file: /etc/alertmanager/secrets/d05-alertmanager-smtp/password
-      smtp_require_tls: true
+      smtp_auth_username: ""
+      smtp_auth_password_file: ""
+      smtp_require_tls: false
     route:
       routes:
       - receiver: 'null'

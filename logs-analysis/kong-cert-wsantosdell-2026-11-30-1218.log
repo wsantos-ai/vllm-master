@@ -1,0 +1,7 @@
+== wsantosDell 2026-11-30T12:18:38-03:00 certificado apresentado pelo Kong em 192.168.50.161:443 (só leitura)
+No extensions in certificate
+subject=C=US, ST=California, L=San Francisco, O=Kong, OU=IT Department, CN=localhost
+issuer=C=US, ST=California, L=San Francisco, O=Kong, OU=IT Department, CN=localhost
+notBefore=Nov 30 14:04:31 2026 GMT
+notAfter=Nov 25 14:04:31 2046 GMT
+sha256 Fingerprint=7C:E8:A8:D9:48:6C:FF:DD:6D:8C:EF:28:33:E3:9B:9B:96:61:A3:49:C8:D1:0B:F4:7E:34:72:D0:37:26:8B:00

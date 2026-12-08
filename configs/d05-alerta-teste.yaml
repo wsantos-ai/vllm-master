@@ -1,6 +1,6 @@
 # D-05 — Alerta de teste do e-mail (PD-38). TEMPORÁRIO: o Bloco M2 de runbooks/observabilidade-d05.md aplica,
 #   espera o e-mail sair e apaga. Dispara sempre (vector(1)) e percorre o caminho inteiro: regra no Prometheus ->
-#   Alertmanager -> rota servico="vllm" -> receiver vllm-email -> correio.abdi.com.br (até 2026-11-11: alerta
+#   Alertmanager -> rota servico="vllm" -> receiver vllm-email -> smtp.abdi.com.br:25 (desde o Bloco M5, 2026-11-17; antes correio.abdi.com.br:587) (até 2026-11-11: alerta
 #   D05TesteEmail, rota decisao="d-05", receiver d05-email).
 # Substitui o POST direto na API do Alertmanager, que o proxy da API do Kubernetes recusou
 #   (UnsupportedMediaType; logs-analysis/d05-m-sabdiia01-2026-11-10-1814.log).

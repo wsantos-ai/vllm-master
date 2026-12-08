@@ -1,0 +1,29 @@
+  --enable-log-requests, --no-enable-log-requests
+                        Enable logging request information, dependent on log
+                        level:
+                        - INFO: Request ID, parameters and LoRA request.
+                        - DEBUG: Prompt inputs (e.g: text, token IDs). You can
+                        set the minimum log level via `VLLM_LOGGING_LEVEL`.
+                        (default: False)
+  --fail-on-environ-validation, --no-fail-on-environ-validation
+                        If set, the engine will raise an error if environment
+--
+  --max-log-len MAX_LOG_LEN
+  --middleware MIDDLEWARE
+                        Additional ASGI middleware to apply to the app. We
+                        accept multiple
+                        --middleware arguments. The value should be an import
+                        path. If a function is provided, vLLM will add it to
+                        the server using `@app.middleware('http')`. If a class
+                        is provided, vLLM will add it to the server using
+                        `app.add_middleware()`. (default: [])
+--
+  --uvicorn-log-level {critical,debug,error,info,trace,warning}
+                        Log level for uvicorn. (default: info)
+
+ModelConfig:
+  Configuration for the model.
+
+  --allow-deprecated-quantization, --no-allow-deprecated-quantization
+                        Whether to allow deprecated quantization methods.
+                        (default: False)

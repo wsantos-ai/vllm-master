@@ -1,0 +1,191 @@
+== sabdiia01  2026-12-04T17:37:42-03:00  S1: o que mudou nas GPUs de 01 (so leitura)
+### 1. GPUs no host
+05:00.0 3D controller [0302]: NVIDIA Corporation GV100GL [Tesla V100S PCIe 32GB] [10de:1df6] (rev a1)
+43:00.0 VGA compatible controller [0300]: NVIDIA Corporation AD107GL [RTX 2000 / 2000E Ada Generation] [10de:28b0] (rev a1)
+43:00.1 Audio device [0403]: NVIDIA Corporation AD107 High Definition Audio Controller [10de:22be] (rev a1)
+GPU 0: Tesla V100S-PCIE-32GB (UUID: GPU-4f028498-72a8-3f68-fe71-21aa6cc0c16a)
+GPU 1: NVIDIA RTX 2000 Ada Generation (UUID: GPU-5309f4f5-fd46-0b6a-4856-d55f10a14a20)
+index, name, memory.used [MiB], memory.total [MiB], compute_mode
+0, Tesla V100S-PCIE-32GB, 30442 MiB, 32768 MiB, Default
+1, NVIDIA RTX 2000 Ada Generation, 1265 MiB, 16380 MiB, Default
+pid, process_name, gpu_uuid, used_gpu_memory [MiB]
+250624, VLLM::EngineCore, GPU-4f028498-72a8-3f68-fe71-21aa6cc0c16a, 30438 MiB
+291774, text-embeddings-router-80, GPU-5309f4f5-fd46-0b6a-4856-d55f10a14a20, 1256 MiB
+### 2. no 01: cordon, taints, recursos anunciados e reservados
+NAME        STATUS   ROLES           AGE   VERSION
+sabdiia01   Ready    control-plane   81d   v1.37.3
+Taints:             <none>
+Unschedulable:      false
+capacity:    {"cpu":"32","ephemeral-storage":"677501730816","hugepages-1Gi":"0","hugepages-2Mi":"0","memory":"527754020Ki","nvidia.com/gpu":"2","pods":"110"}
+allocatable: {"cpu":"32","ephemeral-storage":"609751556725","hugepages-1Gi":"0","hugepages-2Mi":"0","memory":"527651620Ki","nvidia.com/gpu":"2","pods":"110"}
+  nvidia.com/gpu     2             2
+### 3. rotulos nvidia.com/* de 01 (sem deploy.* e cuda.*)
+            "nvidia.com/gpu-driver-upgrade-enabled": "true",
+            "nvidia.com/device-plugin.config": "hybrid",
+            "nvidia.com/gfd.timestamp": "1796409558",
+            "nvidia.com/gpu-driver-upgrade-state": "upgrade-done",
+            "nvidia.com/gpu.compute.major": "8",
+            "nvidia.com/gpu.compute.minor": "9",
+            "nvidia.com/gpu.count": "1",
+            "nvidia.com/gpu.family": "ada-lovelace",
+            "nvidia.com/gpu.machine": "PowerEdge-R720",
+            "nvidia.com/gpu.memory": "16380",
+            "nvidia.com/gpu.mode": "unknown",
+            "nvidia.com/gpu.present": "true",
+            "nvidia.com/gpu.product": "NVIDIA-RTX-2000-Ada-Generation",
+            "nvidia.com/gpu.replicas": "1",
+            "nvidia.com/gpu.sharing-strategy": "none",
+            "nvidia.com/mig.capable": "false",
+            "nvidia.com/mps.capable": "false",
+            "nvidia.com/vgpu.present": "false"
+            "nvidia.com/gpu": "2",
+            "nvidia.com/gpu": "2",
+### 4. GPU Operator: devicePlugin da clusterpolicy, helm, configmaps
+{"enabled":true,"image":"k8s-device-plugin","imagePullPolicy":"IfNotPresent","repository":"nvcr.io/nvidia","version":"v0.18.1"}
+REVISION	UPDATED                 	STATUS  	CHART                	APP VERSION	DESCRIPTION     
+1       	Thu Sep 17 16:00:02 2026	deployed	gpu-operator-v25.10.1	v25.10.1   	Install complete
+NAME                                              DATA   AGE
+default-gpu-clients                               1      78d
+default-mig-parted-config                         1      78d
+gpu-operator-node-feature-discovery-master-conf   1      78d
+gpu-operator-node-feature-discovery-worker-conf   1      78d
+kube-root-ca.crt                                  1      81d
+nvidia-container-toolkit-entrypoint               1      78d
+nvidia-device-plugin-entrypoint                   1      78d
+nvidia-mig-manager-entrypoint                     1      78d
+### 5. device plugin: containers, imagem, env; pod e log em 01
+nvidia-device-plugin nvcr.io/nvidia/k8s-device-plugin:v0.18.1
+[{"name":"PASS_DEVICE_SPECS","value":"true"},{"name":"FAIL_ON_INIT_ERROR","value":"true"},{"name":"DEVICE_LIST_STRATEGY","value":"cdi-annotations,cdi-cri"},{"name":"DEVICE_ID_STRATEGY","value":"uuid"},{"name":"NVIDIA_VISIBLE_DEVICES","value":"all"},{"name":"NVIDIA_DRIVER_CAPABILITIES","value":"all"},{"name":"MPS_ROOT","value":"/run/nvidia/mps"},{"name":"MIG_STRATEGY","value":"none"},{"name":"CDI_ENABLED","value":"true"},{"name":"CDI_ANNOTATION_PREFIX","value":"cdi.k8s.io/"},{"name":"NVIDIA_CDI_HOOK_PATH","value":"/usr/local/nvidia/toolkit/nvidia-cdi-hook"}]
+NAME                                   READY   STATUS    RESTARTS   AGE    IP               NODE        NOMINATED NODE   READINESS GATES
+nvidia-device-plugin-daemonset-pmtq4   1/1     Running   0          118m   10.244.179.126   sabdiia01   <none>           <none>
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/share/glvnd/egl_vendor.d/10_nvidia.json as /usr/share/glvnd/egl_vendor.d/10_nvidia.json"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json as /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json as /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/share/nvidia/nvoptix.bin as /usr/share/nvidia/nvoptix.bin"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate X11/xorg.conf.d/10-nvidia.conf: pattern X11/xorg.conf.d/10-nvidia.conf not found"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate X11/xorg.conf.d/nvidia-drm-outputclass.conf: pattern X11/xorg.conf.d/nvidia-drm-outputclass.conf not found"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/etc/vulkan/icd.d/nvidia_icd.json as /etc/vulkan/icd.d/nvidia_icd.json"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate vulkan/icd.d/nvidia_layers.json: pattern vulkan/icd.d/nvidia_layers.json not found\npattern vulkan/icd.d/nvidia_layers.json not found"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/etc/vulkan/implicit_layer.d/nvidia_layers.json as /etc/vulkan/implicit_layer.d/nvidia_layers.json"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate vulkan/icd.d/nvidia_icd.x86_64.json: pattern vulkan/icd.d/nvidia_icd.x86_64.json not found\npattern vulkan/icd.d/nvidia_icd.x86_64.json not found"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libEGL_nvidia.so.580.173.02 as /usr/lib64/libEGL_nvidia.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libGLESv1_CM_nvidia.so.580.173.02 as /usr/lib64/libGLESv1_CM_nvidia.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libGLESv2_nvidia.so.580.173.02 as /usr/lib64/libGLESv2_nvidia.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libGLX_nvidia.so.580.173.02 as /usr/lib64/libGLX_nvidia.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libcuda.so.580.173.02 as /usr/lib64/libcuda.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libcudadebugger.so.580.173.02 as /usr/lib64/libcudadebugger.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvcuvid.so.580.173.02 as /usr/lib64/libnvcuvid.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-allocator.so.580.173.02 as /usr/lib64/libnvidia-allocator.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-cfg.so.580.173.02 as /usr/lib64/libnvidia-cfg.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-eglcore.so.580.173.02 as /usr/lib64/libnvidia-eglcore.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-encode.so.580.173.02 as /usr/lib64/libnvidia-encode.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-fbc.so.580.173.02 as /usr/lib64/libnvidia-fbc.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-glcore.so.580.173.02 as /usr/lib64/libnvidia-glcore.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-glsi.so.580.173.02 as /usr/lib64/libnvidia-glsi.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-glvkspirv.so.580.173.02 as /usr/lib64/libnvidia-glvkspirv.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-gpucomp.so.580.173.02 as /usr/lib64/libnvidia-gpucomp.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-gtk2.so.580.173.02 as /usr/lib64/libnvidia-gtk2.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-gtk3.so.580.173.02 as /usr/lib64/libnvidia-gtk3.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-ml.so.580.173.02 as /usr/lib64/libnvidia-ml.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-ngx.so.580.173.02 as /usr/lib64/libnvidia-ngx.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-nvvm.so.580.173.02 as /usr/lib64/libnvidia-nvvm.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-opencl.so.580.173.02 as /usr/lib64/libnvidia-opencl.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-opticalflow.so.580.173.02 as /usr/lib64/libnvidia-opticalflow.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-pkcs11-openssl3.so.580.173.02 as /usr/lib64/libnvidia-pkcs11-openssl3.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-pkcs11.so.580.173.02 as /usr/lib64/libnvidia-pkcs11.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-present.so.580.173.02 as /usr/lib64/libnvidia-present.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-ptxjitcompiler.so.580.173.02 as /usr/lib64/libnvidia-ptxjitcompiler.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-rtcore.so.580.173.02 as /usr/lib64/libnvidia-rtcore.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-sandboxutils.so.580.173.02 as /usr/lib64/libnvidia-sandboxutils.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-tls.so.580.173.02 as /usr/lib64/libnvidia-tls.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-vksc-core.so.580.173.02 as /usr/lib64/libnvidia-vksc-core.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvidia-wayland-client.so.580.173.02 as /usr/lib64/libnvidia-wayland-client.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/libnvoptix.so.580.173.02 as /usr/lib64/libnvoptix.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/lib64/vdpau/libvdpau_nvidia.so.580.173.02 as /usr/lib64/vdpau/libvdpau_nvidia.so.580.173.02"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate /nvidia-persistenced/socket: pattern /nvidia-persistenced/socket not found"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate /nvidia-fabricmanager/socket: pattern /nvidia-fabricmanager/socket not found"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate /tmp/nvidia-mps: pattern /tmp/nvidia-mps not found"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/lib/firmware/nvidia/580.173.02/gsp_ga10x.bin as /lib/firmware/nvidia/580.173.02/gsp_ga10x.bin"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/lib/firmware/nvidia/580.173.02/gsp_tu10x.bin as /lib/firmware/nvidia/580.173.02/gsp_tu10x.bin"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/bin/nvidia-smi as /usr/bin/nvidia-smi"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/bin/nvidia-debugdump as /usr/bin/nvidia-debugdump"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/bin/nvidia-persistenced as /usr/bin/nvidia-persistenced"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/bin/nvidia-cuda-mps-control as /usr/bin/nvidia-cuda-mps-control"
+time="2026-12-04T18:39:13Z" level=info msg="Selecting /host/usr/bin/nvidia-cuda-mps-server as /usr/bin/nvidia-cuda-mps-server"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate nvidia-imex: pattern nvidia-imex not found"
+time="2026-12-04T18:39:13Z" level=warning msg="Could not locate nvidia-imex-ctl: pattern nvidia-imex-ctl not found"
+I1204 18:39:13.539112       1 server.go:197] Starting GRPC server for 'nvidia.com/gpu'
+I1204 18:39:13.540095       1 server.go:141] Starting to serve 'nvidia.com/gpu' on /var/lib/kubelet/device-plugins/nvidia-gpu.sock
+I1204 18:39:13.542013       1 server.go:148] Registered device plugin for 'nvidia.com/gpu' with Kubelet
+I1204 18:39:13.545418       1 health.go:64] Ignoring the following XIDs for health checks: map[13:true 31:true 43:true 45:true 68:true 109:true]
+### 6. DRA
+No resources found
+No resources found
+nenhum pod com 'dra' no nome
+### 7. vllms: deployments e pods; resources, env e nodeSelector do vllm-server
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                      SELECTOR
+deployment.apps/embeddings-bge-m3   1/1     1            1           22d   tei          ghcr.io/huggingface/text-embeddings-inference:cuda-1.10.1   app=embeddings
+deployment.apps/vllm-server         3/3     3            3           28d   vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server
+
+NAME                                     READY   STATUS    RESTARTS   AGE   IP               NODE        NOMINATED NODE   READINESS GATES
+pod/embeddings-bge-m3-57bbbf9bdf-5659q   1/1     Running   0          46m   10.244.179.84    sabdiia01   <none>           <none>
+pod/vllm-server-69bd699cf4-98wps         1/1     Running   0          83m   10.244.182.190   sabdiia02   <none>           <none>
+pod/vllm-server-69bd699cf4-f9vkp         1/1     Running   0          88m   10.244.179.76    sabdiia01   <none>           <none>
+pod/vllm-server-69bd699cf4-mxg4k         1/1     Running   0          86m   10.244.50.145    sabdiia03   <none>           <none>
+generation=9
+{"limits":{"cpu":"16","memory":"64Gi","nvidia.com/gpu":"1"},"requests":{"cpu":"8","memory":"32Gi","nvidia.com/gpu":"1"}}
+[{"name":"HF_HOME","value":"/hf-cache"},{"name":"HF_HUB_OFFLINE","value":"1"},{"name":"VLLM_API_KEY","valueFrom":{"secretKeyRef":{"key":"VLLM_API_KEY","name":"vllm-nemo-api-key"}}}]
+
+### 8. GPU vista por replica em 01 (se houver)
+--- pod/vllm-server-69bd699cf4-f9vkp
+GPU 0: Tesla V100S-PCIE-32GB (UUID: GPU-4f028498-72a8-3f68-fe71-21aa6cc0c16a)
+(APIServer pid=1) INFO 12-04 19:49:59 [loggers.py:259] Engine 000: Avg prompt throughput: 127.1 tokens/s, Avg generation throughput: 5.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 45.3%
+(APIServer pid=1) INFO 12-04 19:50:09 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 45.3%
+(APIServer pid=1) INFO 12-04 19:51:29 [loggers.py:259] Engine 000: Avg prompt throughput: 867.2 tokens/s, Avg generation throughput: 3.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 21.5%
+(APIServer pid=1) INFO 12-04 19:51:39 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 21.5%
+(APIServer pid=1) INFO 12-04 19:52:09 [loggers.py:259] Engine 000: Avg prompt throughput: 1.9 tokens/s, Avg generation throughput: 2.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 24.0%
+(APIServer pid=1) INFO 12-04 19:52:19 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 24.0%
+(APIServer pid=1) INFO 12-04 19:53:09 [loggers.py:259] Engine 000: Avg prompt throughput: 0.3 tokens/s, Avg generation throughput: 1.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 26.5%
+(APIServer pid=1) INFO 12-04 19:53:19 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 26.5%
+(APIServer pid=1) INFO 12-04 19:56:59 [loggers.py:259] Engine 000: Avg prompt throughput: 321.3 tokens/s, Avg generation throughput: 10.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 9.6%, Prefix cache hit rate: 22.4%
+(APIServer pid=1) INFO 12-04 19:57:09 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 22.4%
+(APIServer pid=1) INFO 12-04 19:57:19 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 22.4%
+(APIServer pid=1) INFO 12-04 19:58:59 [loggers.py:259] Engine 000: Avg prompt throughput: 150.4 tokens/s, Avg generation throughput: 2.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 20.9%
+(APIServer pid=1) INFO 12-04 19:59:09 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 20.9%
+(APIServer pid=1) INFO 12-04 19:59:19 [loggers.py:259] Engine 000: Avg prompt throughput: 292.4 tokens/s, Avg generation throughput: 1.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 18.5%
+(APIServer pid=1) INFO 12-04 19:59:29 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 18.5%
+(APIServer pid=1) INFO 12-04 20:05:59 [loggers.py:259] Engine 000: Avg prompt throughput: 61.9 tokens/s, Avg generation throughput: 4.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 18.0%
+(APIServer pid=1) INFO 12-04 20:06:09 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 18.0%
+(APIServer pid=1) INFO 12-04 20:07:09 [loggers.py:259] Engine 000: Avg prompt throughput: 3.7 tokens/s, Avg generation throughput: 3.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 19.8%
+(APIServer pid=1) INFO 12-04 20:07:19 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 19.8%
+(APIServer pid=1) INFO 12-04 20:24:09 [loggers.py:259] Engine 000: Avg prompt throughput: 561.5 tokens/s, Avg generation throughput: 9.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 16.6%, Prefix cache hit rate: 16.3%
+(APIServer pid=1) INFO 12-04 20:24:19 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 16.3%
+(APIServer pid=1) INFO 12-04 20:24:29 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 16.3%
+(APIServer pid=1) INFO 12-04 20:27:39 [loggers.py:259] Engine 000: Avg prompt throughput: 15.5 tokens/s, Avg generation throughput: 2.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.4%
+(APIServer pid=1) INFO 12-04 20:27:49 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.4%
+(APIServer pid=1) INFO 12-04 20:28:19 [loggers.py:259] Engine 000: Avg prompt throughput: 2.5 tokens/s, Avg generation throughput: 2.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 18.7%
+(APIServer pid=1) INFO 12-04 20:28:29 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 18.7%
+(APIServer pid=1) INFO 12-04 20:28:49 [loggers.py:259] Engine 000: Avg prompt throughput: 325.0 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.9%
+(APIServer pid=1) INFO 12-04 20:28:59 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.9%
+(APIServer pid=1) INFO 12-04 20:29:09 [loggers.py:259] Engine 000: Avg prompt throughput: 3.6 tokens/s, Avg generation throughput: 3.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 19.0%
+(APIServer pid=1) INFO 12-04 20:29:19 [loggers.py:259] Engine 000: Avg prompt throughput: 371.7 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.4%
+(APIServer pid=1) INFO 12-04 20:29:29 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.4%
+(APIServer pid=1) INFO 12-04 20:32:39 [loggers.py:259] Engine 000: Avg prompt throughput: 94.6 tokens/s, Avg generation throughput: 3.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.0%
+(APIServer pid=1) INFO 12-04 20:32:49 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 17.0%
+(APIServer pid=1) INFO 12-04 20:32:59 [loggers.py:259] Engine 000: Avg prompt throughput: 0.2 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 23.2%
+(APIServer pid=1) INFO 12-04 20:33:09 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 23.2%
+(APIServer pid=1) INFO 12-04 20:33:39 [loggers.py:259] Engine 000: Avg prompt throughput: 103.1 tokens/s, Avg generation throughput: 2.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 22.8%
+(APIServer pid=1) INFO 12-04 20:33:49 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 22.8%
+(APIServer pid=1) INFO 12-04 20:34:29 [loggers.py:259] Engine 000: Avg prompt throughput: 305.0 tokens/s, Avg generation throughput: 14.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 10.4%, Prefix cache hit rate: 22.0%
+(APIServer pid=1) INFO 12-04 20:34:39 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 22.0%
+(APIServer pid=1) INFO 12-04 20:34:49 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 22.0%
+(APIServer pid=1) INFO 12-04 20:35:29 [loggers.py:259] Engine 000: Avg prompt throughput: 106.4 tokens/s, Avg generation throughput: 3.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 21.6%
+(APIServer pid=1) INFO 12-04 20:35:39 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 21.6%
+(APIServer pid=1) INFO 12-04 20:36:09 [loggers.py:259] Engine 000: Avg prompt throughput: 354.0 tokens/s, Avg generation throughput: 12.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 20.2%
+(APIServer pid=1) INFO 12-04 20:36:19 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 20.2%
+### 9. eventos Warning (ultimos 20) em gpu-operator e vllms
+No resources found in gpu-operator namespace.
+LAST SEEN   TYPE      REASON      OBJECT                                   MESSAGE
+53m         Warning   Unhealthy   pod/embeddings-bge-m3-865687796-22zmd    Startup probe failed: dial tcp 10.244.179.105:8080: connect: connection refused
+46m         Warning   BackOff     pod/embeddings-bge-m3-865687796-22zmd    Back-off restarting failed container tei in pod embeddings-bge-m3-865687796-22zmd_vllms(deb9b90a-0305-4e0f-a749-1fb85751fc30)
+42m         Warning   Unhealthy   pod/embeddings-bge-m3-57bbbf9bdf-5659q   Startup probe failed: dial tcp 10.244.179.84:8080: connect: connection refused

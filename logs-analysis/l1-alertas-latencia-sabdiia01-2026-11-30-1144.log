@@ -1,0 +1,130 @@
+== sabdiia01  2026-11-30T11:44:20-03:00  L1: alertas de latência de 2026-11-30 (só leitura)
+Prometheus: http://10.107.158.112:9090/api/v1/query
+
+########## 2026-11-30T12:45:00Z (hora local = UTC - 3)
+-- p95 total (a expressão do alerta)
+{"metric":{},"value":[1796042700,"28.14944333166197"]}]}}
+
+-- requisições em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"3.5999999999999996"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"4.232522222222222"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"0"]}]}}
+
+-- p95 por pod
+{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"19.25"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"29"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"NaN"]}]}}
+
+-- tokens de entrada por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"5493.333333333334"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"8025.000000000001"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"NaN"]}]}}
+
+-- tokens gerados por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"62"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"50.5"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"NaN"]}]}}
+
+-- p95 de queue, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"NaN"]},{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"0.28500000000000003"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"0.285"]}]}}
+
+-- p95 de prefill, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"14.25"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"27.999999999999996"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"NaN"]}]}}
+
+-- p95 de decode, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"9.25"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"8.999999999999998"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"NaN"]}]}}
+
+-- máx. de requisições simultâneas em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-89pk9"},"value":[1796042700,"1"]},{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796042700,"1"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796042700,"0"]}]}}
+
+-- réplicas com /metrics de pé
+{"metric":{},"value":[1796042700,"2"]}]}}
+
+
+########## 2026-11-30T12:50:00Z (hora local = UTC - 3)
+-- p95 total (a expressão do alerta)
+{"metric":{},"value":[1796043000,"29.5"]}]}}
+
+-- requisições em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"1.0256410256410255"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"0"]}]}}
+
+-- p95 por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"29.5"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"NaN"]}]}}
+
+-- tokens de entrada por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"13513"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"NaN"]}]}}
+
+-- tokens gerados por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"27"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"NaN"]}]}}
+
+-- p95 de queue, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"0.285"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"NaN"]}]}}
+
+-- p95 de prefill, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"29.5"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"NaN"]}]}}
+
+-- p95 de decode, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"1.475"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"NaN"]}]}}
+
+-- máx. de requisições simultâneas em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-rsnmb"},"value":[1796043000,"1"]},{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796043000,"0"]}]}}
+
+-- réplicas com /metrics de pé
+{"metric":{},"value":[1796043000,"2"]}]}}
+
+
+########## 2026-11-30T14:20:00Z (hora local = UTC - 3)
+-- p95 total (a expressão do alerta)
+{"metric":{},"value":[1796048400,"37.47238630360444"]}]}}
+
+-- requisições em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"1.0256410256410255"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"2.008909401709402"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"2.0431964912280702"]}]}}
+
+-- p95 por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"9.75"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"39"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"14.5"]}]}}
+
+-- tokens de entrada por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"5329"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"6332.5"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"4527.5"]}]}}
+
+-- tokens gerados por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"24"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"105"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"25"]}]}}
+
+-- p95 de queue, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"0.285"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"2.45"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"1.95"]}]}}
+
+-- p95 de prefill, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"4.875"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"19.5"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"9.75"]}]}}
+
+-- p95 de decode, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"0.99"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"9.5"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"1.45"]}]}}
+
+-- máx. de requisições simultâneas em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048400,"1"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048400,"1"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048400,"1"]}]}}
+
+-- réplicas com /metrics de pé
+{"metric":{},"value":[1796048400,"3"]}]}}
+
+
+########## 2026-11-30T14:25:00Z (hora local = UTC - 3)
+-- p95 total (a expressão do alerta)
+{"metric":{},"value":[1796048700,"27.5"]}]}}
+
+-- requisições em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"3.0769230769230766"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"1.0256410256410255"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"1.0256410256410255"]}]}}
+
+-- p95 por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"28.5"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"9.75"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"9.75"]}]}}
+
+-- tokens de entrada por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"5478.333333333333"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"6630"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"5311"]}]}}
+
+-- tokens gerados por requisição (média 10 min), por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"21.999999999999996"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"27"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"24"]}]}}
+
+-- p95 de queue, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"4.625"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"1.475"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"0.285"]}]}}
+
+-- p95 de prefill, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"28.5"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"9.75"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"4.885691875756516"]}]}}
+
+-- p95 de decode, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"1.425"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"1.475"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"0.99"]}]}}
+
+-- máx. de requisições simultâneas em 10 min, por pod
+{"metric":{"pod":"vllm-server-8bc76db4-m5l9n"},"value":[1796048700,"1"]},{"metric":{"pod":"vllm-server-8bc76db4-npqk8"},"value":[1796048700,"0"]},{"metric":{"pod":"vllm-server-8bc76db4-vf442"},"value":[1796048700,"1"]}]}}
+
+-- réplicas com /metrics de pé
+{"metric":{},"value":[1796048700,"3"]}]}}
+

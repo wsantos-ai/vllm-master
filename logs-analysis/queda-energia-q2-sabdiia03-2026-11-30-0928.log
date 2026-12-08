@@ -1,0 +1,216 @@
+== sabdiia03  2026-11-30T09:28:07-03:00  Q2: nó depois da queda de energia (só leitura)
+
+### 1. boot e kernel
+ 09:28:07 up 2 days, 13:31,  2 users,  load average: 0.53, 0.59, 0.59
+         system boot  2026-11-27 19:56
+reboot   system boot  6.12.0-208.112.5 Fri Nov 27 19:56:49 2026   still running
+shutdown system down  6.12.0-207.111.5 Fri Nov 27 19:51:36 2026 - Fri Nov 27 19:56:49 2026  (00:05)
+reboot   system boot  6.12.0-207.111.5 Fri Nov 27 16:03:10 2026 - Fri Nov 27 19:51:36 2026  (03:48)
+shutdown system down  6.12.0-207.111.5 Fri Nov 27 09:22:18 2026 - Fri Nov 27 16:03:10 2026  (06:40)
+reboot   system boot  6.12.0-207.111.5 Tue Oct 27 21:11:52 2026 - Fri Nov 27 09:22:18 2026 (30+12:10)
+shutdown system down  6.12.0-207.111.5 Tue Oct 27 21:05:43 2026 - Tue Oct 27 21:11:52 2026  (00:06)
+reboot   system boot  6.12.0-207.111.5 Mon Oct 26 17:15:57 2026 - Tue Oct 27 21:05:43 2026 (1+03:49)
+shutdown system down  6.12.0-203.76.7. Mon Oct 26 17:12:08 2026 - Mon Oct 26 17:15:57 2026  (00:03)
+kernel em uso: 6.12.0-208.112.5.4.el9uek.x86_64   (ficha §2, 2026-10-28: 6.12.0-207.111.5.6.el9uek)
+kernel padrão do próximo boot: /boot/vmlinuz-6.12.0-208.112.5.4.el9uek.x86_64
+
+### 2. GPU e driver no host
+Mon Nov 30 09:28:08 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.173.02             Driver Version: 580.173.02     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100S-PCIE-32GB          Off |   00000000:05:00.0 Off |                  Off |
+| N/A   38C    P0             23W /  250W |       0MiB /  32768MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+name, pci.bus_id, driver_version, persistence_mode, ecc.mode.current
+Tesla V100S-PCIE-32GB, 00000000:05:00.0, 580.173.02, Disabled, Disabled
+pid, process_name, used_gpu_memory [MiB]
+nvidia_uvm           3981312  4
+nvidia_drm            155648  0
+nvidia_modeset       1937408  1 nvidia_drm
+nvidia              111702016  25 nvidia_uvm,nvidia_modeset
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/kernel/drivers/platform/x86/nvidia-wmi-ec-backlight.ko.xz
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/kernel/drivers/video/fbdev/nvidia/nvidiafb.ko.xz
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/weak-updates/nvidia-peermem.ko
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/extra/nvidia.ko.xz
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/extra/nvidia-uvm.ko.xz
+nvidia/580.173.02, 6.12.0-207.111.5.6.el9uek.x86_64, x86_64: installed
+nvidia/580.173.02, 6.12.0-208.112.5.4.el9uek.x86_64, x86_64: installed
+05:00.0 3D controller [0302]: NVIDIA Corporation GV100GL [Tesla V100S PCIe 32GB] [10de:1df6] (rev a1)
+-- kernel: mensagens NVRM/Xid desde o boot
+Nov 27 19:56:46 sabdiia03 kernel: NVRM: loading NVIDIA UNIX x86_64 Kernel Module  580.173.02  Tue Jun 23 08:38:17 UTC 2026
+-- motivo de queda de clock (AC-17)
+    Clocks Event Reasons
+        Idle                                           : Active
+        Applications Clocks Setting                    : Not Active
+        SW Power Cap                                   : Not Active
+        HW Slowdown                                    : Not Active
+            HW Thermal Slowdown                        : Not Active
+            HW Power Brake Slowdown                    : Not Active
+        Sync Boost                                     : Not Active
+        SW Thermal Slowdown                            : Not Active
+        Display Clock Setting                          : Not Active
+    Clocks Event Reasons Counters
+        SW Power Capping                               : 14855101963672013 us
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : 0 us
+
+### 3. serviços
+kubelet              active / enabled
+containerd           active / enabled
+nvidia-persistenced  inactive / disabled
+chronyd              active / enabled
+docker               inactive / Failed to get unit file state for docker.service: No such file or directory
+podman               inactive / disabled
+-- unidades em falha
+● kdump.service loaded failed failed Crash recovery kernel arming
+
+### 4. kubelet desde o boot: linhas de erro (klog E....), últimas 40
+Nov 27 20:18:28 sabdiia03 kubelet[2186]: E1127 20:18:28.135026    2186 kuberuntime_manager.go:1747] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"84457c7873272fdacf908ca7b53f711122efe2d7ff0de78499
+Nov 27 20:18:28 sabdiia03 kubelet[2186]: E1127 20:18:28.135180    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"nvidia-cuda-validator-dx25q_gpu-operator(ec2b5adf-1d51-4147-bd55-fc554c50f465)\" with CreatePodS
+Nov 27 20:18:32 sabdiia03 kubelet[2186]: E1127 20:18:32.055028    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"kube-multus\" with CrashLoopBackOff: \"back-off 5m0s restarting failed container=kube-multus pod=k
+Nov 27 20:18:32 sabdiia03 kubelet[2186]: E1127 20:18:32.161856    2186 remote_runtime.go:325] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"2358ecc1b061977e960469574b875bafc76cfa7769262a
+Nov 27 20:18:32 sabdiia03 kubelet[2186]: E1127 20:18:32.162023    2186 kuberuntime_sandbox.go:74] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"2358ecc1b061977e960469574b875bafc76cfa7769262a213cb
+Nov 27 20:18:32 sabdiia03 kubelet[2186]: E1127 20:18:32.162104    2186 kuberuntime_manager.go:1747] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"2358ecc1b061977e960469574b875bafc76cfa7769262a213c
+Nov 27 20:18:32 sabdiia03 kubelet[2186]: E1127 20:18:32.162270    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"nvidia-device-plugin-daemonset-95b8n_gpu-operator(788fc0db-e9f4-4347-8567-da3c991f00a2)\" with C
+Nov 27 20:19:39 sabdiia03 kubelet[2186]: E1127 20:19:39.166202    2186 remote_runtime.go:325] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"ca5a5436821b0d1f39bc72bb8aafa225cdcb5745e00411
+Nov 27 20:19:39 sabdiia03 kubelet[2186]: E1127 20:19:39.166330    2186 kuberuntime_sandbox.go:74] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"ca5a5436821b0d1f39bc72bb8aafa225cdcb5745e004117a80b
+Nov 27 20:19:39 sabdiia03 kubelet[2186]: E1127 20:19:39.166381    2186 kuberuntime_manager.go:1747] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"ca5a5436821b0d1f39bc72bb8aafa225cdcb5745e004117a80
+Nov 27 20:19:39 sabdiia03 kubelet[2186]: E1127 20:19:39.166544    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"gpu-feature-discovery-7z8vv_gpu-operator(53e4dc12-b8fd-4f09-a5d5-aa9f15a3b387)\" with CreatePodS
+Nov 27 20:19:40 sabdiia03 kubelet[2186]: E1127 20:19:40.135623    2186 remote_runtime.go:325] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"7f7ba99932713244febdd3d2b86c7644005962196b76f6
+Nov 27 20:19:40 sabdiia03 kubelet[2186]: E1127 20:19:40.135749    2186 kuberuntime_sandbox.go:74] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"7f7ba99932713244febdd3d2b86c7644005962196b76f638374
+Nov 27 20:19:40 sabdiia03 kubelet[2186]: E1127 20:19:40.135804    2186 kuberuntime_manager.go:1747] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"7f7ba99932713244febdd3d2b86c7644005962196b76f63837
+Nov 27 20:19:40 sabdiia03 kubelet[2186]: E1127 20:19:40.136001    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"nvidia-cuda-validator-dx25q_gpu-operator(ec2b5adf-1d51-4147-bd55-fc554c50f465)\" with CreatePodS
+Nov 27 20:19:47 sabdiia03 kubelet[2186]: E1127 20:19:47.172283    2186 remote_runtime.go:325] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"eed58d8ca5f0606412c0e7b4406f47c4bd14e94f70d353
+Nov 27 20:19:47 sabdiia03 kubelet[2186]: E1127 20:19:47.172406    2186 kuberuntime_sandbox.go:74] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"eed58d8ca5f0606412c0e7b4406f47c4bd14e94f70d353c55f4
+Nov 27 20:19:47 sabdiia03 kubelet[2186]: E1127 20:19:47.172460    2186 kuberuntime_manager.go:1747] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"eed58d8ca5f0606412c0e7b4406f47c4bd14e94f70d353c55f
+Nov 27 20:19:47 sabdiia03 kubelet[2186]: E1127 20:19:47.172631    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"nvidia-device-plugin-daemonset-95b8n_gpu-operator(788fc0db-e9f4-4347-8567-da3c991f00a2)\" with C
+Nov 27 20:20:01 sabdiia03 kubelet[2186]: E1127 20:20:01.056644    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"kube-multus\" with CrashLoopBackOff: \"back-off 5m0s restarting failed container=kube-multus pod=k
+Nov 27 20:20:37 sabdiia03 kubelet[2186]: E1127 20:20:37.278676    2186 remote_runtime.go:567] "RemoveContainer from runtime service failed" err="rpc error: code = Unknown desc = failed to set removing state for container \"5cb17e770d90dcf72719ba5e82bd329a3ef7a
+Nov 27 20:20:37 sabdiia03 kubelet[2186]: E1127 20:20:37.278798    2186 kuberuntime_container.go:1001] "Unhandled Error" err="failed to remove pod init container \"cuda-validation\": rpc error: code = Unknown desc = failed to set removing state for container \"
+Nov 27 20:20:37 sabdiia03 kubelet[2186]: E1127 20:20:37.279314    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"cuda-validation\" with CrashLoopBackOff: \"back-off 10s restarting failed container=cuda-validatio
+Nov 27 20:20:54 sabdiia03 kubelet[2186]: E1127 20:20:54.170577    2186 remote_runtime.go:325] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"a402e673a6ab0ea6698299aab407bb7b413b2db193df9c
+Nov 27 20:20:54 sabdiia03 kubelet[2186]: E1127 20:20:54.170691    2186 kuberuntime_sandbox.go:74] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"a402e673a6ab0ea6698299aab407bb7b413b2db193df9c44ddc
+Nov 27 20:20:54 sabdiia03 kubelet[2186]: E1127 20:20:54.170744    2186 kuberuntime_manager.go:1747] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"a402e673a6ab0ea6698299aab407bb7b413b2db193df9c44dd
+Nov 27 20:20:54 sabdiia03 kubelet[2186]: E1127 20:20:54.170860    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"gpu-feature-discovery-7z8vv_gpu-operator(53e4dc12-b8fd-4f09-a5d5-aa9f15a3b387)\" with CreatePodS
+Nov 27 20:20:56 sabdiia03 kubelet[2186]: E1127 20:20:56.133191    2186 remote_runtime.go:325] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"5529b58063291df25463149f0ee781b56bc47c6c9d3962
+Nov 27 20:20:56 sabdiia03 kubelet[2186]: E1127 20:20:56.133377    2186 kuberuntime_sandbox.go:74] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"5529b58063291df25463149f0ee781b56bc47c6c9d3962bddaf
+Nov 27 20:20:56 sabdiia03 kubelet[2186]: E1127 20:20:56.135617    2186 generic.go:428] "GenericPLEG: Unable to retrieve pod" err="pod sandboxes not found" podUID="ec2b5adf-1d51-4147-bd55-fc554c50f465"
+Nov 27 20:20:56 sabdiia03 kubelet[2186]: E1127 20:20:56.431577    2186 status_manager.go:1257] "Failed to get status for pod" err="pods \"nvidia-cuda-validator-dx25q\" is forbidden: User \"system:node:sabdiia03\" cannot get resource \"pods\" in API group \"\" 
+Nov 27 20:20:56 sabdiia03 kubelet[2186]: E1127 20:20:56.440675    2186 status_manager.go:1257] "Failed to get status for pod" err="pods \"nvidia-cuda-validator-dx25q\" is forbidden: User \"system:node:sabdiia03\" cannot get resource \"pods\" in API group \"\" 
+Nov 27 20:20:57 sabdiia03 kubelet[2186]: E1127 20:20:57.437448    2186 status_manager.go:1257] "Failed to get status for pod" err="pods \"nvidia-cuda-validator-dx25q\" is forbidden: User \"system:node:sabdiia03\" cannot get resource \"pods\" in API group \"\" 
+Nov 27 20:20:57 sabdiia03 kubelet[2186]: E1127 20:20:57.441854    2186 status_manager.go:1257] "Failed to get status for pod" err="pods \"nvidia-cuda-validator-dx25q\" is forbidden: User \"system:node:sabdiia03\" cannot get resource \"pods\" in API group \"\" 
+Nov 27 20:21:02 sabdiia03 kubelet[2186]: E1127 20:21:02.165417    2186 remote_runtime.go:325] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"68d849739f67640ca13308e0e22b035d3bb0e07ebab29f
+Nov 27 20:21:02 sabdiia03 kubelet[2186]: E1127 20:21:02.165532    2186 kuberuntime_sandbox.go:74] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"68d849739f67640ca13308e0e22b035d3bb0e07ebab29f17439
+Nov 27 20:21:02 sabdiia03 kubelet[2186]: E1127 20:21:02.165580    2186 kuberuntime_manager.go:1747] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to setup network for sandbox \"68d849739f67640ca13308e0e22b035d3bb0e07ebab29f1743
+Nov 27 20:21:02 sabdiia03 kubelet[2186]: E1127 20:21:02.165742    2186 pod_workers.go:1338] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"nvidia-device-plugin-daemonset-95b8n_gpu-operator(788fc0db-e9f4-4347-8567-da3c991f00a2)\" with C
+Nov 27 20:21:35 sabdiia03 kubelet[2186]: E1127 20:21:35.785270    2186 remote_runtime.go:567] "RemoveContainer from runtime service failed" err="rpc error: code = Unknown desc = failed to set removing state for container \"0d41d20dab416f204a0fadb5a5e6b727f995c
+Nov 27 20:21:35 sabdiia03 kubelet[2186]: E1127 20:21:35.785411    2186 kuberuntime_container.go:1001] "Unhandled Error" err="failed to remove pod init container \"cuda-validation\": rpc error: code = Unknown desc = failed to set removing state for container \"
+-- containerd: error/fatal desde o boot, últimas 15
+Nov 27 20:16:02 sabdiia03 containerd[10333]: time="2026-11-27T20:16:02.746201242-03:00" level=error msg="RunPodSandbox for name:\"gpu-feature-discovery-7z8vv\"  uid:\"53e4dc12-b8fd-4f09-a5d5-aa9f15a3b387\"  namespace:\"gpu-operator\"  attempt:5 failed, error" 
+Nov 27 20:17:14 sabdiia03 containerd[10333]: time="2026-11-27T20:17:14.160456817-03:00" level=error msg="RunPodSandbox for name:\"gpu-feature-discovery-7z8vv\"  uid:\"53e4dc12-b8fd-4f09-a5d5-aa9f15a3b387\"  namespace:\"gpu-operator\"  attempt:5 failed, error" 
+Nov 27 20:17:17 sabdiia03 containerd[10333]: time="2026-11-27T20:17:17.124216938-03:00" level=error msg="RunPodSandbox for name:\"nvidia-cuda-validator-dx25q\"  uid:\"ec2b5adf-1d51-4147-bd55-fc554c50f465\"  namespace:\"gpu-operator\" failed, error" error="rpc 
+Nov 27 20:17:17 sabdiia03 containerd[10333]: time="2026-11-27T20:17:17.161506020-03:00" level=error msg="RunPodSandbox for name:\"nvidia-device-plugin-daemonset-95b8n\"  uid:\"788fc0db-e9f4-4347-8567-da3c991f00a2\"  namespace:\"gpu-operator\"  attempt:5 failed
+Nov 27 20:18:27 sabdiia03 containerd[10333]: time="2026-11-27T20:18:27.169017814-03:00" level=error msg="RunPodSandbox for name:\"gpu-feature-discovery-7z8vv\"  uid:\"53e4dc12-b8fd-4f09-a5d5-aa9f15a3b387\"  namespace:\"gpu-operator\"  attempt:5 failed, error" 
+Nov 27 20:18:28 sabdiia03 containerd[10333]: time="2026-11-27T20:18:28.134181564-03:00" level=error msg="RunPodSandbox for name:\"nvidia-cuda-validator-dx25q\"  uid:\"ec2b5adf-1d51-4147-bd55-fc554c50f465\"  namespace:\"gpu-operator\" failed, error" error="rpc 
+Nov 27 20:18:32 sabdiia03 containerd[10333]: time="2026-11-27T20:18:32.161368588-03:00" level=error msg="RunPodSandbox for name:\"nvidia-device-plugin-daemonset-95b8n\"  uid:\"788fc0db-e9f4-4347-8567-da3c991f00a2\"  namespace:\"gpu-operator\"  attempt:5 failed
+Nov 27 20:19:39 sabdiia03 containerd[10333]: time="2026-11-27T20:19:39.165673168-03:00" level=error msg="RunPodSandbox for name:\"gpu-feature-discovery-7z8vv\"  uid:\"53e4dc12-b8fd-4f09-a5d5-aa9f15a3b387\"  namespace:\"gpu-operator\"  attempt:5 failed, error" 
+Nov 27 20:19:40 sabdiia03 containerd[10333]: time="2026-11-27T20:19:40.135048350-03:00" level=error msg="RunPodSandbox for name:\"nvidia-cuda-validator-dx25q\"  uid:\"ec2b5adf-1d51-4147-bd55-fc554c50f465\"  namespace:\"gpu-operator\" failed, error" error="rpc 
+Nov 27 20:19:47 sabdiia03 containerd[10333]: time="2026-11-27T20:19:47.171759735-03:00" level=error msg="RunPodSandbox for name:\"nvidia-device-plugin-daemonset-95b8n\"  uid:\"788fc0db-e9f4-4347-8567-da3c991f00a2\"  namespace:\"gpu-operator\"  attempt:5 failed
+Nov 27 20:20:37 sabdiia03 containerd[10333]: time="2026-11-27T20:20:37.278363913-03:00" level=error msg="RemoveContainer for \"5cb17e770d90dcf72719ba5e82bd329a3ef7ab7162af00d5717d40e5c57c0adf\" failed" error="rpc error: code = Unknown desc = failed to set remo
+Nov 27 20:20:54 sabdiia03 containerd[10333]: time="2026-11-27T20:20:54.170181779-03:00" level=error msg="RunPodSandbox for name:\"gpu-feature-discovery-7z8vv\"  uid:\"53e4dc12-b8fd-4f09-a5d5-aa9f15a3b387\"  namespace:\"gpu-operator\"  attempt:5 failed, error" 
+Nov 27 20:20:56 sabdiia03 containerd[10333]: time="2026-11-27T20:20:56.132416042-03:00" level=error msg="RunPodSandbox for name:\"nvidia-cuda-validator-dx25q\"  uid:\"ec2b5adf-1d51-4147-bd55-fc554c50f465\"  namespace:\"gpu-operator\" failed, error" error="rpc 
+Nov 27 20:21:02 sabdiia03 containerd[10333]: time="2026-11-27T20:21:02.164854908-03:00" level=error msg="RunPodSandbox for name:\"nvidia-device-plugin-daemonset-95b8n\"  uid:\"788fc0db-e9f4-4347-8567-da3c991f00a2\"  namespace:\"gpu-operator\"  attempt:5 failed
+Nov 27 20:21:35 sabdiia03 containerd[10333]: time="2026-11-27T20:21:35.784922643-03:00" level=error msg="RemoveContainer for \"0d41d20dab416f204a0fadb5a5e6b727f995ce19b225c5627774d5a3c4828bcd\" failed" error="rpc error: code = Unknown desc = failed to set remo
+
+### 5. swap, relógio, disco, memória
+swap ativo: 0 dispositivo(s)
+Reference ID    : C8C0E808 (c.ntp.br)
+System time     : 0.000018450 seconds fast of NTP time
+Leap status     : Normal
+               Local time: Mon 2026-11-30 09:28:19 -03
+System clock synchronized: yes
+Filesystem           Size  Used Avail Use% Mounted on
+/dev/mapper/ol-root  631G  185G  447G  30% /
+/dev/mapper/ol-home  200G   45G  156G  23% /home
+/dev/mapper/ol-root  631G  185G  447G  30% /
+               total        used        free      shared  buff/cache   available
+Mem:             504          71         431           0           3         432
+Swap:              0           0           0
+
+### 6. pesos do Nemo no hostPath e imagens no containerd
+drwxr-xr-x 4 root root 28 Nov  7 21:20 /var/lib/vllm-estudo/hf-cache
+revisão: 04d8a90549d23fc6bd7f642064003592df51e9b3
+23G	/var/lib/vllm-estudo/hf-cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407/snapshots/04d8a90549d23fc6bd7f642064003592df51e9b3
+REF                                                                                                                            TYPE                                                      DIGEST         
+docker.io/vllm/vllm-openai:v0.19.1                                                                                             application/vnd.docker.distribution.manifest.list.v2+json sha256:2622f38a
+docker.io/vllm/vllm-openai:v0.5.4                                                                                              application/vnd.docker.distribution.manifest.v2+json      sha256:7ab0cf7b
+docker.io/vllm/vllm-openai:v0.6.4                                                                                              application/vnd.docker.distribution.manifest.v2+json      sha256:a92879dd
+docker.io/vllm/vllm-openai@sha256:2622f38a0aa646c15ccc27bd5033911a58fd94ac69fd8f86aba0692d77cfe5b9                             application/vnd.docker.distribution.manifest.list.v2+json sha256:2622f38a
+docker.io/vllm/vllm-openai@sha256:7ab0cf7b287876cec65752a1b7ac99790ecd2a609da80c4d1dd1fbeaf987abf6                             application/vnd.docker.distribution.manifest.v2+json      sha256:7ab0cf7b
+docker.io/vllm/vllm-openai@sha256:a92879ddd1317c5040065d3d48eccfa06554702712c8965479ce2429f8d423d6                             application/vnd.docker.distribution.manifest.v2+json      sha256:a92879dd
+
+### 7. NFS e rede
+TARGET                    SOURCE
+/mnt/nfs/SABDIIAK8S_NFS01 [2801:80:f8c:302::aa]:/SABDIIAK8S_NFS01
+montagens NFS: 1
+[2801:80:f8c:302::aa]:/SABDIIAK8S_NFS01 /mnt/nfs/SABDIIAK8S_NFS01  nfs4      defaults,nfsvers=4,nolock  0 0
+[2801:80:f8c:302::bb]:/SABDIIAK8S_NFS01 /mnt/nfs/SABDIIAK8S_NFS01  nfs4      defaults,nfsvers=4,nolock  0 0
+bond1            UP             
+bond1.302@bond1  UP             2801:80:f8c:302:c8:1f:66fa:d427/64 fe80::8dbf:b3b4:c1d7:9d22/64 
+bond1.500@bond1  UP             192.168.50.150/24 2801:80:f8c:500:827c:c854:3858:834d/64 fe80::76cd:c41b:353c:3afe/64 
+bond1.20@bond1   UP             
+bond0            UP             
+-- bond0
+MII Status: up
+Slave Interface: eno1
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: eno2
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: eno3
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: eno4
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: enp65s0f0
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: enp65s0f1
+MII Status: up
+Speed: 1000 Mbps
+-- bond1
+MII Status: up
+Slave Interface: enp4s0f0
+MII Status: up
+Speed: 10000 Mbps
+Slave Interface: enp4s0f1
+MII Status: up
+Speed: 10000 Mbps
+Slave Interface: enp66s0f0
+MII Status: up
+Speed: 10000 Mbps
+Slave Interface: enp66s0f1
+MII Status: up
+Speed: 10000 Mbps
+
+### 8. Ray de volta no host? (AC-19, D-07)
+nenhum processo ray
+portas 6379/8265/10001 fechadas
+docker: failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory;
+podman: 

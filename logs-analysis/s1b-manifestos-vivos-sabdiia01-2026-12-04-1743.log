@@ -1,0 +1,366 @@
+== sabdiia01  2026-12-04T17:43:24-03:00  S1b: manifestos vivos de vllms (so leitura)
+NAME                           DESIRED   CURRENT   READY   AGE    CONTAINERS   IMAGES                                                      SELECTOR
+embeddings-bge-m3-57bbbf9bdf   1         1         1       52m    tei          ghcr.io/huggingface/text-embeddings-inference:cuda-1.10.1   app=embeddings,pod-template-hash=57bbbf9bdf
+embeddings-bge-m3-69d45887b5   0         0         0       22d    tei          ghcr.io/huggingface/text-embeddings-inference:cpu-1.9       app=embeddings,pod-template-hash=69d45887b5
+embeddings-bge-m3-865687796    0         0         0       65m    tei          ghcr.io/huggingface/text-embeddings-inference:cuda-1.10.1   app=embeddings,pod-template-hash=865687796
+vllm-server-58699c67bf         0         0         0       26d    vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=58699c67bf
+vllm-server-66ccf5f69d         0         0         0       117m   vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=66ccf5f69d
+vllm-server-69bd699cf4         3         3         3       94m    vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=69bd699cf4
+vllm-server-6b6c64495b         0         0         0       97m    vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=6b6c64495b
+vllm-server-78bbbb846f         0         0         0       28d    vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=78bbbb846f
+vllm-server-84954c5d96         0         0         0       99m    vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=84954c5d96
+vllm-server-8bc76db4           0         0         0       21d    vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=8bc76db4
+vllm-server-9f6bbb594          0         0         0       101m   vllm         vllm/vllm-openai:v0.19.1                                    app=vllm-server,pod-template-hash=9f6bbb594
+### vllm-server: historico e yaml vivo
+deployment.apps/vllm-server 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+4         <none>
+5         <none>
+7         <none>
+8         <none>
+9         <none>
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "9"
+    freelens.app/resource-version: v1
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"vllm-server","decisao":"d-05"},"name":"vllm-server","namespace":"vllms"},"spec":{"replicas":3,"selector":{"matchLabels":{"app":"vllm-server"}},"strategy":{"rollingUpdate":{"maxSurge":0,"maxUnavailable":1},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"vllm-server","decisao":"d-05"}},"spec":{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"labelSelector":{"matchLabels":{"app":"vllm-server"}},"topologyKey":"kubernetes.io/hostname"}]}},"automountServiceAccountToken":false,"containers":[{"args":["set -e\nP=$(python3 -c \"from huggingface_hub import snapshot_download as s; print(s('mistralai/Mistral-Nemo-Instruct-2407', local_files_only=True))\")\necho \"pesos em $P\"\nexec vllm serve \"$P\" --served-model-name mistralai/Mistral-Nemo-Instruct-2407 --dtype float16 --max-model-len 32768 --gpu-memory-utilization 0.93 --generation-config vllm --tokenizer_mode mistral --config_format mistral --load_format mistral --enable-auto-tool-choice --tool-call-parser mistral --disable-fastapi-docs --host 0.0.0.0 --port 8000\n"],"command":["/bin/bash","-c"],"env":[{"name":"HF_HOME","value":"/hf-cache"},{"name":"HF_HUB_OFFLINE","value":"1"},{"name":"VLLM_API_KEY","valueFrom":{"secretKeyRef":{"key":"VLLM_API_KEY","name":"vllm-nemo-api-key"}}}],"image":"vllm/vllm-openai:v0.19.1","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/health","port":8000},"periodSeconds":30},"name":"vllm","ports":[{"containerPort":8000,"name":"http","protocol":"TCP"}],"readinessProbe":{"httpGet":{"path":"/health","port":8000},"periodSeconds":10},"resources":{"limits":{"cpu":"16","memory":"64Gi","nvidia.com/gpu":1},"requests":{"cpu":"8","memory":"32Gi","nvidia.com/gpu":1}},"startupProbe":{"failureThreshold":90,"httpGet":{"path":"/health","port":8000},"periodSeconds":10},"volumeMounts":[{"mountPath":"/hf-cache","name":"pesos-local","readOnly":true},{"mountPath":"/dev/shm","name":"shm"}]}],"volumes":[{"hostPath":{"path":"/var/lib/vllm-estudo/hf-cache","type":"Directory"},"name":"pesos-local"},{"emptyDir":{"medium":"Memory","sizeLimit":"8Gi"},"name":"shm"}]}}}}
+  creationTimestamp: "2026-11-06T17:47:19Z"
+  generation: 9
+  labels:
+    app: vllm-server
+    decisao: d-05
+  name: vllm-server
+  namespace: vllms
+  resourceVersion: "30423309"
+  uid: 57ca9e24-9fb7-47dd-9d5a-4400e62ee9f7
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 3
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: vllm-server
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: vllm-server
+        decisao: d-05
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: vllm-server
+            topologyKey: kubernetes.io/hostname
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - "set -e\nVRAM_MB=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits
+          | head -n1)  \nif [ \"$VRAM_MB\" -lt 20000 ]; then\n  echo \"ERRO: GPU alocada
+          tem apenas ${VRAM_MB}MiB (RTX 2000 Ada). Aguardando V100S (32GB)...\"\n
+          \ exit 1\nfi\nP=$(python3 -c \"from huggingface_hub import snapshot_download
+          as s; print(s('mistralai/Mistral-Nemo-Instruct-2407', local_files_only=True))\")\necho
+          \"pesos em $P\"\nexec vllm serve \"$P\" --served-model-name mistralai/Mistral-Nemo-Instruct-2407
+          --dtype float16 --max-model-len 32768 --gpu-memory-utilization 0.93 --generation-config
+          vllm --tokenizer_mode mistral --config_format mistral --load_format mistral
+          --enable-auto-tool-choice --tool-call-parser mistral --disable-fastapi-docs
+          --host 0.0.0.0 --port 8000\n"
+        command:
+        - /bin/bash
+        - -c
+        env:
+        - name: HF_HOME
+          value: /hf-cache
+        - name: HF_HUB_OFFLINE
+          value: "1"
+        - name: VLLM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: VLLM_API_KEY
+              name: vllm-nemo-api-key
+        image: vllm/vllm-openai:v0.19.1
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8000
+            scheme: HTTP
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: vllm
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8000
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: "16"
+            memory: 64Gi
+            nvidia.com/gpu: "1"
+          requests:
+            cpu: "8"
+            memory: 32Gi
+            nvidia.com/gpu: "1"
+        startupProbe:
+          failureThreshold: 90
+          httpGet:
+            path: /health
+            port: 8000
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /hf-cache
+          name: pesos-local
+          readOnly: true
+        - mountPath: /dev/shm
+          name: shm
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: /var/lib/vllm-estudo/hf-cache
+          type: Directory
+        name: pesos-local
+      - emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi
+        name: shm
+status:
+  availableReplicas: 3
+  conditions:
+  - lastTransitionTime: "2026-11-30T13:41:42Z"
+    lastUpdateTime: "2026-11-30T13:41:42Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2026-12-04T19:01:40Z"
+    lastUpdateTime: "2026-12-04T19:16:39Z"
+    message: ReplicaSet "vllm-server-69bd699cf4" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 9
+  readyReplicas: 3
+  replicas: 3
+  terminatingReplicas: 0
+  updatedReplicas: 3
+### embeddings-bge-m3: historico e yaml vivo
+deployment.apps/embeddings-bge-m3 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "3"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"embeddings","decisao":"d-05"},"name":"embeddings-bge-m3","namespace":"vllms"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"embeddings"}},"strategy":{"type":"Recreate"},"template":{"metadata":{"labels":{"app":"embeddings","decisao":"d-05"}},"spec":{"automountServiceAccountToken":false,"containers":[{"args":["--model-id","/hf-cache/hub/models--BAAI--bge-m3/snapshots/5617a9f61b028005a4858fdac845db406aefb181","--served-model-name","BAAI/bge-m3","--hostname","0.0.0.0","--port","8080","--tokenization-workers","4"],"env":[{"name":"NVIDIA_VISIBLE_DEVICES","value":"GPU-5309f4f5-fd46-0b6a-4856-d55f10a14a20"},{"name":"API_KEY","valueFrom":{"secretKeyRef":{"key":"VLLM_API_KEY","name":"vllm-nemo-api-key"}}},{"name":"HF_HUB_OFFLINE","value":"1"}],"image":"ghcr.io/huggingface/text-embeddings-inference:cuda-1.10.1","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"periodSeconds":30,"successThreshold":1,"tcpSocket":{"port":8080},"timeoutSeconds":1},"name":"tei","ports":[{"containerPort":8080,"name":"http","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"periodSeconds":10,"successThreshold":1,"tcpSocket":{"port":8080},"timeoutSeconds":1},"resources":{"limits":{"cpu":"4","memory":"8Gi","nvidia.com/gpu":"1"},"requests":{"cpu":"2","memory":"4Gi","nvidia.com/gpu":"1"}},"startupProbe":{"failureThreshold":60,"periodSeconds":10,"successThreshold":1,"tcpSocket":{"port":8080},"timeoutSeconds":1},"volumeMounts":[{"mountPath":"/hf-cache","name":"hf-cache","readOnly":true},{"mountPath":"/dev/shm","name":"shm"}]}],"dnsPolicy":"ClusterFirst","nodeSelector":{"kubernetes.io/hostname":"sabdiia01"},"restartPolicy":"Always","terminationGracePeriodSeconds":30,"volumes":[{"hostPath":{"path":"/var/lib/vllm-estudo/hf-cache","type":"Directory"},"name":"hf-cache"},{"emptyDir":{"medium":"Memory","sizeLimit":"2Gi"},"name":"shm"}]}}}}
+  creationTimestamp: "2026-11-12T19:06:02Z"
+  generation: 3
+  labels:
+    app: embeddings
+    decisao: d-05
+  name: embeddings-bge-m3
+  namespace: vllms
+  resourceVersion: "30434078"
+  uid: 56f12d29-9b12-48e6-8304-bc32a6962679
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: embeddings
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-12-04T16:51:17-03:00"
+      labels:
+        app: embeddings
+        decisao: d-05
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - --model-id
+        - /hf-cache/hub/models--BAAI--bge-m3/snapshots/5617a9f61b028005a4858fdac845db406aefb181
+        - --served-model-name
+        - BAAI/bge-m3
+        - --hostname
+        - 0.0.0.0
+        - --port
+        - "8080"
+        - --tokenization-workers
+        - "4"
+        env:
+        - name: NVIDIA_VISIBLE_DEVICES
+          value: GPU-5309f4f5-fd46-0b6a-4856-d55f10a14a20
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: VLLM_API_KEY
+              name: vllm-nemo-api-key
+        - name: HF_HUB_OFFLINE
+          value: "1"
+        image: ghcr.io/huggingface/text-embeddings-inference:cuda-1.10.1
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          periodSeconds: 30
+          successThreshold: 1
+          tcpSocket:
+            port: 8080
+          timeoutSeconds: 1
+        name: tei
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          periodSeconds: 10
+          successThreshold: 1
+          tcpSocket:
+            port: 8080
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: "4"
+            memory: 8Gi
+            nvidia.com/gpu: "1"
+          requests:
+            cpu: "2"
+            memory: 4Gi
+            nvidia.com/gpu: "1"
+        startupProbe:
+          failureThreshold: 60
+          periodSeconds: 10
+          successThreshold: 1
+          tcpSocket:
+            port: 8080
+          timeoutSeconds: 1
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /hf-cache
+          name: hf-cache
+          readOnly: true
+        - mountPath: /dev/shm
+          name: shm
+      dnsPolicy: ClusterFirst
+      nodeSelector:
+        kubernetes.io/hostname: sabdiia01
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: /var/lib/vllm-estudo/hf-cache
+          type: Directory
+        name: hf-cache
+      - emptyDir:
+          medium: Memory
+          sizeLimit: 2Gi
+        name: shm
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2026-12-04T19:56:18Z"
+    lastUpdateTime: "2026-12-04T19:56:18Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2026-12-04T19:51:17Z"
+    lastUpdateTime: "2026-12-04T19:56:18Z"
+    message: ReplicaSet "embeddings-bge-m3-57bbbf9bdf" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 3
+  readyReplicas: 1
+  replicas: 1
+  terminatingReplicas: 0
+  updatedReplicas: 1
+### quem mudou os deployments (managedFields)
+embeddings-bge-m3
+  kubectl-client-side-apply Update 2026-12-04T19:38:17Z
+  kubectl-rollout Update 2026-12-04T19:51:17Z
+  kube-controller-manager Update 2026-12-04T19:56:18Z
+vllm-server
+  kubectl-client-side-apply Update 2026-11-12T21:33:12Z
+  Freelens Update 2026-12-04T19:07:26Z
+  kubectl-edit Update 2026-12-04T19:09:23Z
+  kube-controller-manager Update 2026-12-04T19:16:39Z
+### existe config 'hybrid' em algum lugar?
+nenhum configmap com 'hybrid'
+### TEI: GPU vista e arranque
+GPU 0: NVIDIA RTX 2000 Ada Generation (UUID: GPU-5309f4f5-fd46-0b6a-4856-d55f10a14a20)
+[2m2026-12-04T19:51:19.181849Z[0m [32m INFO[0m [2mtext_embeddings_router[0m[2m:[0m [2mrouter/src/main.rs[0m[2m:[0m[2m236:[0m Args { model_id: "/hf-c****/***/******--****--***-**/*********/*************************************181", revision: None, tokenization_workers: Some(4), dtype: None, served_model_name: Some("BAAI/bge-m3"), pooling: None, max_concurrent_requests: 512, max_batch_tokens: 16384, max_batch_requests: None, max_client_batch_size: 32, auto_truncate: true, default_prompt_name: None, default_prompt: None, dense_path: None, hf_api_token: None, hf_token: None, hostname: "0.0.0.0", port: 8080, root_path: None, uds_path: "/tmp/text-embeddings-inference-server", huggingface_hub_cache: Some("/data"), payload_limit: 2000000, api_key: Some("************************************************"), json_output: false, disable_spans: false, otlp_endpoint: None, otlp_service_name: "text-embeddings-inference.server", otlp_protocol: Grpc, prometheus_port: None, cors_allow_origin: None }
+[2m2026-12-04T19:51:19.803858Z[0m [32m INFO[0m [2mtext_embeddings_router[0m[2m:[0m [2mrouter/src/lib.rs[0m[2m:[0m[2m239:[0m Maximum number of tokens per request: 8192
+[2m2026-12-04T19:51:19.803902Z[0m [32m INFO[0m [2mtext_embeddings_core::tokenization[0m[2m:[0m [2mcore/src/tokenization.rs[0m[2m:[0m[2m38:[0m Starting 4 tokenization workers
+[2m2026-12-04T19:51:19.804131Z[0m [32m INFO[0m [2mtext_embeddings_router[0m[2m:[0m [2mrouter/src/lib.rs[0m[2m:[0m[2m289:[0m Starting model backend
+[2m2026-12-04T19:51:19.804260Z[0m [33m WARN[0m [2mtext_embeddings_backend_candle[0m[2m:[0m [2mbackends/candle/src/lib.rs[0m[2m:[0m[2m229:[0m The `config.json` contains `hidden_act=gelu` and GeLU + tanh approximation will be used instead of exact GeLU (aka. GeLU erf), which might lead to subtle differences with Transformers or Sentence Transformers outputs which use exact GeLU when `hidden_act=gelu`, unless specified otherwise. GeLU + tanh is more efficient and more consistent across devices (e.g., cuBLASLt comes with fused GeLU + tanh), and will have negligible impact on the inference quality.
+[2m2026-12-04T19:51:20.310939Z[0m [32m INFO[0m [2mtext_embeddings_backend_candle[0m[2m:[0m [2mbackends/candle/src/lib.rs[0m[2m:[0m[2m424:[0m Starting FlashBert model on Cuda(CudaDevice(DeviceId(1)))
+[2m2026-12-04T19:56:13.257963Z[0m [32m INFO[0m [2mtext_embeddings_router[0m[2m:[0m [2mrouter/src/lib.rs[0m[2m:[0m[2m308:[0m Warming up model
+[2m2026-12-04T19:56:13.930594Z[0m [32m INFO[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1911:[0m Starting HTTP server: 0.0.0.0:8080
+[2m2026-12-04T19:56:13.930608Z[0m [32m INFO[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1912:[0m Ready
+[2m2026-12-04T19:56:52.045034Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"27.027375ms" [3mtokenization_time[0m[2m=[0m"407.853µs" [3mqueue_time[0m[2m=[0m"769.78µs" [3minference_time[0m[2m=[0m"25.759086ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T19:57:30.839636Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"14.020244ms" [3mtokenization_time[0m[2m=[0m"325.286µs" [3mqueue_time[0m[2m=[0m"675.603µs" [3minference_time[0m[2m=[0m"12.92315ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T19:58:49.133681Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"14.098046ms" [3mtokenization_time[0m[2m=[0m"329.847µs" [3mqueue_time[0m[2m=[0m"599.058µs" [3minference_time[0m[2m=[0m"13.086447ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T19:59:06.959366Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.489115ms" [3mtokenization_time[0m[2m=[0m"382.64µs" [3mqueue_time[0m[2m=[0m"437.112µs" [3minference_time[0m[2m=[0m"12.595716ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:06:43.950379Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"15.296248ms" [3mtokenization_time[0m[2m=[0m"469.024µs" [3mqueue_time[0m[2m=[0m"536.528µs" [3minference_time[0m[2m=[0m"14.204682ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:22:51.171353Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"14.079173ms" [3mtokenization_time[0m[2m=[0m"325.029µs" [3mqueue_time[0m[2m=[0m"464.152µs" [3minference_time[0m[2m=[0m"13.192215ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:24:00.510572Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.878982ms" [3mtokenization_time[0m[2m=[0m"406.994µs" [3mqueue_time[0m[2m=[0m"447.095µs" [3minference_time[0m[2m=[0m"12.940524ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:25:18.130384Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.635647ms" [3mtokenization_time[0m[2m=[0m"218.035µs" [3mqueue_time[0m[2m=[0m"623.158µs" [3minference_time[0m[2m=[0m"12.692242ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:27:29.115921Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.797969ms" [3mtokenization_time[0m[2m=[0m"425.228µs" [3mqueue_time[0m[2m=[0m"457.983µs" [3minference_time[0m[2m=[0m"12.740694ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:27:56.227992Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.534413ms" [3mtokenization_time[0m[2m=[0m"343.706µs" [3mqueue_time[0m[2m=[0m"542.334µs" [3minference_time[0m[2m=[0m"12.558795ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:28:13.693770Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.696698ms" [3mtokenization_time[0m[2m=[0m"424.198µs" [3mqueue_time[0m[2m=[0m"592.491µs" [3minference_time[0m[2m=[0m"12.599187ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:28:44.358000Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.880511ms" [3mtokenization_time[0m[2m=[0m"512.631µs" [3mqueue_time[0m[2m=[0m"359.849µs" [3minference_time[0m[2m=[0m"12.901407ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:28:51.127800Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"5.326072ms" [3mtokenization_time[0m[2m=[0m"495.464µs" [3mqueue_time[0m[2m=[0m"270.289µs" [3minference_time[0m[2m=[0m"4.445228ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:29:27.344000Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.674556ms" [3mtokenization_time[0m[2m=[0m"377.28µs" [3mqueue_time[0m[2m=[0m"420.077µs" [3minference_time[0m[2m=[0m"12.813256ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:32:32.831478Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.873262ms" [3mtokenization_time[0m[2m=[0m"433.036µs" [3mqueue_time[0m[2m=[0m"617.01µs" [3minference_time[0m[2m=[0m"12.736611ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:32:53.197784Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.841335ms" [3mtokenization_time[0m[2m=[0m"221.705µs" [3mqueue_time[0m[2m=[0m"550.127µs" [3minference_time[0m[2m=[0m"12.983853ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:33:31.689933Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.612066ms" [3mtokenization_time[0m[2m=[0m"236.092µs" [3mqueue_time[0m[2m=[0m"573.091µs" [3minference_time[0m[2m=[0m"12.67495ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:33:33.129948Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"5.002806ms" [3mtokenization_time[0m[2m=[0m"247.369µs" [3mqueue_time[0m[2m=[0m"376.745µs" [3minference_time[0m[2m=[0m"4.231697ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:34:20.209447Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.860008ms" [3mtokenization_time[0m[2m=[0m"470.597µs" [3mqueue_time[0m[2m=[0m"474.951µs" [3minference_time[0m[2m=[0m"12.83533ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:34:58.284919Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"13.840007ms" [3mtokenization_time[0m[2m=[0m"551.538µs" [3mqueue_time[0m[2m=[0m"503.392µs" [3minference_time[0m[2m=[0m"12.646309ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success
+[2m2026-12-04T20:35:22.501133Z[0m [32m INFO[0m [1mopenai_embed[0m[1m{[0m[3mtotal_time[0m[2m=[0m"14.013388ms" [3mtokenization_time[0m[2m=[0m"654.127µs" [3mqueue_time[0m[2m=[0m"540.027µs" [3minference_time[0m[2m=[0m"12.741111ms"[1m}[0m[2m:[0m [2mtext_embeddings_router::http::server[0m[2m:[0m [2mrouter/src/http/server.rs[0m[2m:[0m[2m1316:[0m Success

@@ -1,0 +1,27 @@
+== sabdiia01  2026-12-04T12:46:52-03:00
+### 1. GPUs do host (UUID)
+GPU 0: Tesla V100S-PCIE-32GB (UUID: GPU-4f028498-72a8-3f68-fe71-21aa6cc0c16a)
+GPU 1: NVIDIA RTX 2000 Ada Generation (UUID: GPU-5309f4f5-fd46-0b6a-4856-d55f10a14a20)
+### 2. processos por GPU (UUID)
+pid, process_name, gpu_uuid, used_gpu_memory [MiB]
+index, memory.used [MiB], memory.total [MiB]
+0, 0 MiB, 32768 MiB
+1, 0 MiB, 16380 MiB
+### 3. replicas; GPU e log da de 01
+NAME                         READY   STATUS             RESTARTS      AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+vllm-server-8bc76db4-jlvqv   0/1     CrashLoopBackOff   4 (76s ago)   7m48s   10.244.179.100   sabdiia01   <none>           <none>
+vllm-server-8bc76db4-m5l9n   1/1     Running            0             6d18h   10.244.50.185    sabdiia03   <none>           <none>
+vllm-server-8bc76db4-vf442   1/1     Running            0             4d1h    10.244.182.186   sabdiia02   <none>           <none>
+--- pod/vllm-server-8bc76db4-jlvqv
+error: unable to upgrade connection: container not found ("vllm")
+(EngineCore pid=198) ERROR 12-04 15:45:32 [gpu_model_runner.py:4818] Failed to load model - not enough GPU memory. Try lowering --gpu-memory-utilization to free memory for weights, increasing --tensor-parallel-size, or using --quantization. See https://docs.vllm.ai/en/latest/configuration/conserving_memory/ for more tips. (original error: CUDA out of memory. Tried to allocate 140.00 MiB. GPU 0 has a total capacity of 15.57 GiB of which 43.25 MiB is free. Process 24500 has 15.52 GiB memory in use. Of the allocated memory 15.39 GiB is allocated by PyTorch, and 23.28 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables))
+(EngineCore pid=198) ERROR 12-04 15:45:33 [core.py:1108] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 140.00 MiB. GPU 0 has a total capacity of 15.57 GiB of which 43.25 MiB is free. Process 24500 has 15.52 GiB memory in use. Of the allocated memory 15.39 GiB is allocated by PyTorch, and 23.28 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+(EngineCore pid=198) torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 140.00 MiB. GPU 0 has a total capacity of 15.57 GiB of which 43.25 MiB is free. Process 24500 has 15.52 GiB memory in use. Of the allocated memory 15.39 GiB is allocated by PyTorch, and 23.28 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+(APIServer pid=1)     raise RuntimeError(
+(APIServer pid=1) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+### 4. rotulos do GFD em 01
+            "nvidia.com/gpu.count": "1",
+            "nvidia.com/gpu.product": "NVIDIA-RTX-2000-Ada-Generation",
+### 5. MetalLB em 01
+NAME            READY   STATUS    RESTARTS        AGE   IP               NODE        NOMINATED NODE   READINESS GATES
+speaker-cjqcl   1/1     Running   13 (8m7s ago)   38d   192.168.50.151   sabdiia01   <none>           <none>

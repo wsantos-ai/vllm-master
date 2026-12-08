@@ -1,0 +1,339 @@
+== sabdiia01  2026-12-04T12:40:48-03:00  Q1: cluster depois da queda de energia (só leitura)
+
+### 1. nós
+NAME        STATUS   ROLES           AGE   VERSION   INTERNAL-IP      EXTERNAL-IP   OS-IMAGE                  KERNEL-VERSION                             CONTAINER-RUNTIME
+sabdiia01   Ready    control-plane   80d   v1.37.3   192.168.50.151   <none>        Oracle Linux Server 9.9   6.12.0-208.112.5.4.el9uek.x86_64 (amd64)   containerd://2.4.2
+sabdiia02   Ready    control-plane   80d   v1.37.3   192.168.50.152   <none>        Oracle Linux Server 9.9   6.12.0-208.112.5.4.el9uek.x86_64 (amd64)   containerd://2.4.2
+sabdiia03   Ready    control-plane   80d   v1.37.3   192.168.50.150   <none>        Oracle Linux Server 9.9   6.12.0-208.112.5.4.el9uek.x86_64 (amd64)   containerd://2.4.2
+
+### 1b. condições, taints, cordon
+Name:               sabdiia01
+                    node.alpha.kubernetes.io/ttl: 0
+Taints:             <none>
+Unschedulable:      false
+  NetworkUnavailable   False   Fri, 04 Dec 2026 12:38:20 -0300   Fri, 04 Dec 2026 12:38:20 -0300   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Fri, 04 Dec 2026 12:39:47 -0300   Fri, 04 Dec 2026 12:38:15 -0300   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Fri, 04 Dec 2026 12:39:47 -0300   Fri, 04 Dec 2026 12:38:15 -0300   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Fri, 04 Dec 2026 12:39:47 -0300   Fri, 04 Dec 2026 12:38:15 -0300   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Fri, 04 Dec 2026 12:39:47 -0300   Fri, 04 Dec 2026 12:38:15 -0300   KubeletReady                 kubelet is posting ready status
+Name:               sabdiia02
+                    node.alpha.kubernetes.io/ttl: 0
+Taints:             <none>
+Unschedulable:      false
+  NetworkUnavailable   False   Mon, 30 Nov 2026 10:04:15 -0300   Mon, 30 Nov 2026 10:04:15 -0300   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Fri, 04 Dec 2026 12:38:14 -0300   Mon, 30 Nov 2026 10:04:08 -0300   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Fri, 04 Dec 2026 12:38:14 -0300   Mon, 30 Nov 2026 10:04:08 -0300   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Fri, 04 Dec 2026 12:38:14 -0300   Mon, 30 Nov 2026 10:04:08 -0300   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Fri, 04 Dec 2026 12:38:14 -0300   Mon, 30 Nov 2026 10:43:08 -0300   KubeletReady                 kubelet is posting ready status
+Name:               sabdiia03
+                    node.alpha.kubernetes.io/ttl: 0
+Taints:             <none>
+Unschedulable:      false
+  NetworkUnavailable   False   Fri, 27 Nov 2026 19:57:57 -0300   Fri, 27 Nov 2026 19:57:57 -0300   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Fri, 04 Dec 2026 12:36:08 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Fri, 04 Dec 2026 12:36:08 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Fri, 04 Dec 2026 12:36:08 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Fri, 04 Dec 2026 12:36:08 -0300   Fri, 27 Nov 2026 19:57:50 -0300   KubeletReady                 kubelet is posting ready status
+
+### 2. GPU anunciada (capacity/allocatable) e rótulos do GFD
+NODE        GPU_CAP   GPU_ALLOC
+sabdiia01   2         2
+sabdiia02   1         1
+sabdiia03   1         1
+NAME        STATUS   ROLES           AGE   VERSION   GPU.PRESENT   GPU.COUNT   GPU.PRODUCT
+sabdiia01   Ready    control-plane   80d   v1.37.3   true          1           Tesla-V100S-PCIE-32GB
+sabdiia02   Ready    control-plane   80d   v1.37.3   true          1           Tesla-V100S-PCIE-32GB
+sabdiia03   Ready    control-plane   80d   v1.37.3   true          1           Tesla-V100S-PCIE-32GB
+
+### 2b. reservado por nó (Requests Limits)
+Name:               sabdiia01
+  cpu                9135m (28%)   16600m (51%)
+  memory             33220Mi (6%)  67260Mi (13%)
+  nvidia.com/gpu     1             1
+Name:               sabdiia02
+  cpu                13645m (48%)   25100m (89%)
+  memory             46134Mi (10%)  97476Mi (22%)
+  nvidia.com/gpu     1              1
+Name:               sabdiia03
+  cpu                9285m (33%)   16600m (59%)
+  memory             33590Mi (7%)  68730Mi (15%)
+  nvidia.com/gpu     1             1
+
+### 2c. pods que pedem GPU
+NS               POD                                                           NODE        PHASE       GPU
+vllms            vllm-server-8bc76db4-jlvqv                                    sabdiia01   Running     1
+vllms            vllm-server-8bc76db4-m5l9n                                    sabdiia03   Running     1
+vllms            vllm-server-8bc76db4-vf442                                    sabdiia02   Running     1
+
+### 3. vllms
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                  SELECTOR
+deployment.apps/embeddings-bge-m3   1/1     1            1           21d   tei          ghcr.io/huggingface/text-embeddings-inference:cpu-1.9   app=embeddings
+deployment.apps/vllm-server         2/3     3            2           27d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server
+
+NAME                                           DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                                                  SELECTOR
+replicaset.apps/embeddings-bge-m3-69d45887b5   1         1         1       21d   tei          ghcr.io/huggingface/text-embeddings-inference:cpu-1.9   app=embeddings,pod-template-hash=69d45887b5
+replicaset.apps/vllm-server-58699c67bf         0         0         0       26d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server,pod-template-hash=58699c67bf
+replicaset.apps/vllm-server-78bbbb846f         0         0         0       27d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server,pod-template-hash=78bbbb846f
+replicaset.apps/vllm-server-8bc76db4           3         3         2       21d   vllm         vllm/vllm-openai:v0.19.1                                app=vllm-server,pod-template-hash=8bc76db4
+NAME                                 READY   STATUS    RESTARTS   AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+embeddings-bge-m3-69d45887b5-q5dzm   1/1     Running   0          4d3h    10.244.182.136   sabdiia02   <none>           <none>
+vllm-server-8bc76db4-jlvqv           0/1     Running   0          105s    10.244.179.100   sabdiia01   <none>           <none>
+vllm-server-8bc76db4-m5l9n           1/1     Running   0          6d18h   10.244.50.185    sabdiia03   <none>           <none>
+vllm-server-8bc76db4-vf442           1/1     Running   0          4d1h    10.244.182.186   sabdiia02   <none>           <none>
+Waiting for deployment "vllm-server" rollout to finish: 2 of 3 updated replicas are available...
+error: timed out waiting for the condition
+
+### 3b. describe dos pods vllm-server que não estão Running e prontos
+--- vllm-server-8bc76db4-jlvqv
+Name:             vllm-server-8bc76db4-jlvqv
+Namespace:        vllms
+Priority:         0
+Service Account:  default
+Node:             sabdiia01/192.168.50.151
+Start Time:       Fri, 04 Dec 2026 12:39:47 -0300
+Labels:           app=vllm-server
+                  decisao=d-05
+                  pod-template-hash=8bc76db4
+Annotations:      cni.projectcalico.org/containerID: 943ae1ee384bfe96cc15f96f70dfcc9487e7c91c741d3024a21ebe85e89a8df8
+                  cni.projectcalico.org/podIP: 10.244.179.100/32
+                  cni.projectcalico.org/podIPs: 10.244.179.100/32
+                  k8s.v1.cni.cncf.io/network-status:
+                    [{
+                        "name": "k8s-pod-network",
+                        "ips": [
+                            "10.244.179.100"
+                        ],
+                        "default": true,
+                        "dns": {}
+                    }]
+Status:           Running
+IP:               10.244.179.100
+IPs:
+  IP:           10.244.179.100
+Controlled By:  ReplicaSet/vllm-server-8bc76db4
+Containers:
+  vllm:
+    Container ID:  containerd://087317d0146fdce6c273f2521414ed616751f7d29566c6acafce62be2772dd7c
+    Image:         vllm/vllm-openai:v0.19.1
+    Image ID:      docker.io/vllm/vllm-openai@sha256:2622f38a0aa646c15ccc27bd5033911a58fd94ac69fd8f86aba0692d77cfe5b9
+    Port:          8000/TCP (http)
+    Host Port:     0/TCP (http)
+    Command:
+      /bin/bash
+      -c
+    Args:
+      set -e
+      P=$(python3 -c "from huggingface_hub import snapshot_download as s; print(s('mistralai/Mistral-Nemo-Instruct-2407', local_files_only=True))")
+      echo "pesos em $P"
+      exec vllm serve "$P" --served-model-name mistralai/Mistral-Nemo-Instruct-2407 --dtype float16 --max-model-len 32768 --gpu-memory-utilization 0.93 --generation-config vllm --tokenizer_mode mistral --config_format mistral --load_format mistral --enable-auto-tool-choice --tool-call-parser mistral --disable-fastapi-docs --host 0.0.0.0 --port 8000
+      
+    State:          Running
+      Started:      Fri, 04 Dec 2026 12:39:49 -0300
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:             16
+      memory:          64Gi
+      nvidia.com/gpu:  1
+    Requests:
+      cpu:             8
+      memory:          32Gi
+      nvidia.com/gpu:  1
+    Liveness:          http-get http://:8000/health delay=0s timeout=1s period=30s successThreshold=1 failureThreshold=3
+    Readiness:         http-get http://:8000/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Startup:           http-get http://:8000/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=90
+    Environment:
+      HF_HOME:         /hf-cache
+      HF_HUB_OFFLINE:  1
+      VLLM_API_KEY:    <set to the key 'VLLM_API_KEY' in secret 'vllm-nemo-api-key'>  Optional: false
+    Mounts:
+      /dev/shm from shm (rw)
+      /hf-cache from pesos-local (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  pesos-local:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/lib/vllm-estudo/hf-cache
+    HostPathType:  Directory
+  shm:
+    Type:        EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:      Memory
+    SizeLimit:   8Gi
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age                 From               Message
+  ----     ------            ----                ----               -------
+  Warning  FailedScheduling  77s (x2 over 111s)  default-scheduler  0/3 nodes are available: 3 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+  Normal   Scheduled         68s                 default-scheduler  Successfully assigned vllms/vllm-server-8bc76db4-jlvqv to sabdiia01
+  Normal   AddedInterface    68s                 multus             Add eth0 [10.244.179.100/32] from k8s-pod-network
+  Normal   Pulled            67s                 kubelet            spec.containers{vllm}: Container image "vllm/vllm-openai:v0.19.1" already present on machine and can be accessed by the pod
+  Normal   Created           67s                 kubelet            spec.containers{vllm}: Container created
+  Normal   Started           66s                 kubelet            spec.containers{vllm}: Container started
+  Warning  Unhealthy         8s (x6 over 58s)    kubelet            spec.containers{vllm}: Startup probe failed: Get "http://10.244.179.100:8000/health": dial tcp 10.244.179.100:8000: connect: connection refused
+
+### 3c. réplicas Running: reinícios e últimas linhas do log
+--- vllm-server-8bc76db4-jlvqv
+(APIServer pid=1) WARNING 12-04 15:40:32 [envs.py:1744] Unknown vLLM environment variable detected: VLLM_LLAMA31_8B_PORT_8002_TCP_PROTO
+(APIServer pid=1) WARNING 12-04 15:40:32 [envs.py:1744] Unknown vLLM environment variable detected: VLLM_SERVER_SERVICE_PORT
+(APIServer pid=1) INFO 12-04 15:40:32 [config.py:288] Inferred from consolidated*.safetensors files torch.bfloat16 dtype.
+(APIServer pid=1) INFO 12-04 15:40:43 [model.py:549] Resolved architecture: MistralForCausalLM
+(APIServer pid=1) WARNING 12-04 15:40:43 [model.py:2016] Casting torch.bfloat16 to torch.float16.
+(APIServer pid=1) INFO 12-04 15:40:43 [model.py:1678] Using max model len 32768
+(APIServer pid=1) INFO 12-04 15:40:43 [vllm.py:790] Asynchronous scheduling is enabled.
+(EngineCore pid=198) INFO 12-04 15:40:54 [core.py:105] Initializing a V1 LLM engine (v0.19.1) with config: model='/hf-cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407/snapshots/04d8a90549d23fc6
+--- vllm-server-8bc76db4-m5l9n
+(APIServer pid=1) INFO:     192.168.50.150:57870 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:36850 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:51138 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:51146 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:48726 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:47018 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.150:54734 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:48926 - "GET /metrics HTTP/1.1" 200 OK
+--- vllm-server-8bc76db4-vf442
+(APIServer pid=1) INFO:     10.244.50.184:47814 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.152:48126 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.152:50400 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:53428 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.152:53412 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.152:53418 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     10.244.50.184:55424 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.50.152:59334 - "GET /health HTTP/1.1" 200 OK
+
+### 4. pods fora do normal em todos os namespaces (não Running/pronto, nem Completed)
+vllms            vllm-server-8bc76db4-jlvqv                                    0/1   Running     0                 111s    10.244.179.100   sabdiia01   <none>   <none>
+
+### 5. GPU Operator
+NAME                                                          READY   STATUS      RESTARTS          AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+gpu-feature-discovery-4clhh                                   1/1     Running     1 (4d2h ago)      6d18h   10.244.182.185   sabdiia02   <none>           <none>
+gpu-feature-discovery-7z8vv                                   1/1     Running     710 (6d20h ago)   77d     10.244.50.177    sabdiia03   <none>           <none>
+gpu-feature-discovery-9q4lm                                   1/1     Running     11 (12m ago)      77d     10.244.179.111   sabdiia01   <none>           <none>
+gpu-operator-7f78c85f6d-z752b                                 1/1     Running     1 (2d22h ago)     4d2h    10.244.182.164   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-gc-85f9c9998f-8dwkt       1/1     Running     0                 4d2h    10.244.182.160   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-master-646b888c78-lkr7d   1/1     Running     1 (2d22h ago)     4d2h    10.244.182.151   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-worker-4rf4k              1/1     Running     1 (4d2h ago)      6d18h   10.244.182.144   sabdiia02   <none>           <none>
+gpu-operator-node-feature-discovery-worker-9lxsb              1/1     Running     24 (6d16h ago)    77d     10.244.50.161    sabdiia03   <none>           <none>
+gpu-operator-node-feature-discovery-worker-gpfw9              1/1     Running     14 (12m ago)      77d     10.244.179.95    sabdiia01   <none>           <none>
+nvidia-container-toolkit-daemonset-4l7fg                      1/1     Running     10 (12m ago)      77d     10.244.179.87    sabdiia01   <none>           <none>
+nvidia-container-toolkit-daemonset-9n2rj                      1/1     Running     6 (6d16h ago)     77d     10.244.50.155    sabdiia03   <none>           <none>
+nvidia-container-toolkit-daemonset-ct76m                      1/1     Running     8 (4d2h ago)      77d     10.244.182.162   sabdiia02   <none>           <none>
+nvidia-cuda-validator-96g7q                                   0/1     Completed   0                 4d1h    10.244.182.182   sabdiia02   <none>           <none>
+nvidia-cuda-validator-d26xd                                   0/1     Completed   0                 6d16h   10.244.50.175    sabdiia03   <none>           <none>
+nvidia-cuda-validator-sk72j                                   0/1     Completed   0                 84s     10.244.179.82    sabdiia01   <none>           <none>
+nvidia-dcgm-exporter-2x9sr                                    1/1     Running     5 (6d20h ago)     77d     10.244.50.159    sabdiia03   <none>           <none>
+nvidia-dcgm-exporter-lfnzq                                    1/1     Running     8 (4d2h ago)      77d     10.244.182.176   sabdiia02   <none>           <none>
+nvidia-dcgm-exporter-xglh6                                    1/1     Running     10 (12m ago)      77d     10.244.179.94    sabdiia01   <none>           <none>
+nvidia-device-plugin-daemonset-2wxf2                          1/1     Running     10 (12m ago)      77d     10.244.179.110   sabdiia01   <none>           <none>
+nvidia-device-plugin-daemonset-82jth                          1/1     Running     8 (4d2h ago)      77d     10.244.182.135   sabdiia02   <none>           <none>
+nvidia-device-plugin-daemonset-95b8n                          1/1     Running     5 (6d20h ago)     77d     10.244.50.187    sabdiia03   <none>           <none>
+nvidia-operator-validator-dzrm2                               1/1     Running     4 (6d20h ago)     77d     10.244.50.183    sabdiia03   <none>           <none>
+nvidia-operator-validator-m7zpz                               1/1     Running     7 (4d2h ago)      77d     10.244.182.159   sabdiia02   <none>           <none>
+nvidia-operator-validator-zcqsk                               1/1     Running     10 (12m ago)      77d     10.244.179.75    sabdiia01   <none>           <none>
+
+### 6. plano de controle e rede
+NAME                                      READY   STATUS    RESTARTS         AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+calico-kube-controllers-d6d96dd49-2b9sh   1/1     Running   1 (2d22h ago)    4d2h    10.244.182.155   sabdiia02   <none>           <none>
+calico-node-64shr                         1/1     Running   15 (12m ago)     80d     192.168.50.151   sabdiia01   <none>           <none>
+calico-node-fz4fl                         1/1     Running   11 (6d16h ago)   80d     192.168.50.150   sabdiia03   <none>           <none>
+calico-node-s4gsm                         1/1     Running   14 (4d2h ago)    80d     192.168.50.152   sabdiia02   <none>           <none>
+coredns-559f6c778d-7r5vh                  1/1     Running   0                4d2h    10.244.50.181    sabdiia03   <none>           <none>
+coredns-559f6c778d-mg6kx                  1/1     Running   0                4d2h    10.244.182.169   sabdiia02   <none>           <none>
+csi-nfs-controller-5fd76597f9-qpgh7       5/5     Running   0                4d3h    192.168.50.150   sabdiia03   <none>           <none>
+csi-nfs-node-h28xj                        3/3     Running   45 (4d2h ago)    80d     192.168.50.152   sabdiia02   <none>           <none>
+csi-nfs-node-nrz8q                        3/3     Running   49 (12m ago)     80d     192.168.50.151   sabdiia01   <none>           <none>
+csi-nfs-node-pqm4t                        3/3     Running   36 (6d16h ago)   80d     192.168.50.150   sabdiia03   <none>           <none>
+etcd-sabdiia01                            1/1     Running   1 (12m ago)      2d22h   192.168.50.151   sabdiia01   <none>           <none>
+etcd-sabdiia02                            1/1     Running   170 (4d2h ago)   80d     192.168.50.152   sabdiia02   <none>           <none>
+etcd-sabdiia03                            1/1     Running   16 (6d16h ago)   80d     192.168.50.150   sabdiia03   <none>           <none>
+kube-apiserver-sabdiia01                  1/1     Running   1 (12m ago)      2d22h   192.168.50.151   sabdiia01   <none>           <none>
+kube-apiserver-sabdiia02                  1/1     Running   215 (4d2h ago)   80d     192.168.50.152   sabdiia02   <none>           <none>
+kube-apiserver-sabdiia03                  1/1     Running   8 (6d16h ago)    42d     192.168.50.150   sabdiia03   <none>           <none>
+kube-controller-manager-sabdiia01         1/1     Running   1 (12m ago)      2d22h   192.168.50.151   sabdiia01   <none>           <none>
+kube-controller-manager-sabdiia02         1/1     Running   15 (4d2h ago)    80d     192.168.50.152   sabdiia02   <none>           <none>
+kube-controller-manager-sabdiia03         1/1     Running   16 (6d16h ago)   80d     192.168.50.150   sabdiia03   <none>           <none>
+kube-multus-ds-c9z4g                      1/1     Running   0                4d1h    192.168.50.150   sabdiia03   <none>           <none>
+kube-multus-ds-hkk4p                      1/1     Running   1 (12m ago)      4d1h    192.168.50.151   sabdiia01   <none>           <none>
+kube-multus-ds-l5j4q                      1/1     Running   0                4d1h    192.168.50.152   sabdiia02   <none>           <none>
+kube-proxy-jr9r5                          1/1     Running   16 (12m ago)     80d     192.168.50.151   sabdiia01   <none>           <none>
+kube-proxy-jzncl                          1/1     Running   15 (4d2h ago)    80d     192.168.50.152   sabdiia02   <none>           <none>
+kube-proxy-vp5w2                          1/1     Running   12 (6d16h ago)   80d     192.168.50.150   sabdiia03   <none>           <none>
+kube-scheduler-sabdiia01                  1/1     Running   1 (12m ago)      2d22h   192.168.50.151   sabdiia01   <none>           <none>
+kube-scheduler-sabdiia02                  1/1     Running   15 (4d2h ago)    80d     192.168.50.152   sabdiia02   <none>           <none>
+kube-scheduler-sabdiia03                  1/1     Running   18 (6d16h ago)   80d     192.168.50.150   sabdiia03   <none>           <none>
+metrics-server-55df8bfccb-hg4hj           1/1     Running   0                4d2h    10.244.182.142   sabdiia02   <none>           <none>
+whereabouts-22qrd                         1/1     Running   4 (12m ago)      36d     192.168.50.151   sabdiia01   <none>           <none>
+whereabouts-kfnkt                         1/1     Running   2 (4d2h ago)     36d     192.168.50.152   sabdiia02   <none>           <none>
+whereabouts-xqxqb                         1/1     Running   2 (6d16h ago)    36d     192.168.50.150   sabdiia03   <none>           <none>
+(linha acima vazia = Calico, MetalLB e CoreDNS todos Running)
+
+### 7. Services LoadBalancer (EXTERNAL-IP <pending> = MetalLB não entregou)
+NAMESPACE        NAME                                                 TYPE           CLUSTER-IP       EXTERNAL-IP      PORT(S)                         AGE
+kong             kong-gateway-proxy                                   LoadBalancer   10.98.30.231     192.168.50.161   80:30791/TCP,443:30659/TCP      80d
+monitoring       monitoring-grafana                                   LoadBalancer   10.110.254.9     192.168.50.162   80:30351/TCP                    80d
+
+### 8. PVC e PV
+NAMESPACE    NAME                                                                                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS           VOLUMEATTRIBUTESCLASS   AGE
+default      hf-cache                                                                                                 Bound    pvc-fcb1d657-7671-4bce-9ddc-cfbdc7742282   50Gi       RWX            nfs-storage            <unset>                 80d
+default      pvc-teste                                                                                                Bound    pvc-79fe274d-0344-4610-a790-e7ad3642f593   10Gi       RWX            nfs-storage            <unset>                 80d
+monitoring   prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-0   Bound    d05-prometheus-sabdiia03                   50Gi       RWO            d05-local-prometheus   <unset>                 23d
+vllms        hf-cache                                                                                                 Bound    pvc-6687e544-29a1-4332-aa60-fb56266efdb5   200Gi      RWX            nfs-storage            <unset>                 77d
+vllms        hf-cache-pvc                                                                                             Bound    pvc-a7f2ab11-699a-45b2-9575-df3715d62e25   50Gi       RWX            nfs-storage            <unset>                 36d
+vllms        open-webui-data                                                                                          Bound    pvc-813d89c1-a804-4d59-8d8a-a160ae08b987   20Gi       RWX            nfs-storage            <unset>                 73d
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS     CLAIM                                                                                                               STORAGECLASS           VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-37b77479-9a1c-41dc-861c-868b0a949d4e   50Gi       RWX            Retain           Released   vllms/hf-cache-pvc                                                                                                  nfs-storage            <unset>                          36d
+pvc-5ff9095f-5c83-452b-a638-7549f5dc9ab1   200Gi      RWX            Retain           Released   default/hf-cache                                                                                                    nfs-storage            <unset>                          80d
+pvc-dc6eee27-f4ee-45ff-a6cb-ee6157040e27   50Gi       RWX            Retain           Released   vllms/hf-cache-pvc                                                                                                  nfs-storage            <unset>                          36d
+pvc-eea3f95a-0721-40d0-aecd-7466be2f88bb   50Gi       RWX            Retain           Released   vllms/hf-cache-pvc                                                                                                  nfs-storage            <unset>                          36d
+
+### 9. eventos Warning (últimos 60)
+NAMESPACE        LAST SEEN   TYPE      REASON                   OBJECT                                                 MESSAGE
+metallb-system   47m         Warning   NodeNotReady             pod/speaker-cjqcl                                      Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/csi-nfs-node-nrz8q                                 Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/whereabouts-22qrd                                  Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/calico-node-64shr                                  Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/kube-apiserver-sabdiia01                           Node is not ready
+gpu-operator     47m         Warning   NodeNotReady             pod/gpu-operator-node-feature-discovery-worker-gpfw9   Node is not ready
+gpu-operator     47m         Warning   NodeNotReady             pod/nvidia-container-toolkit-daemonset-4l7fg           Node is not ready
+gpu-operator     47m         Warning   NodeNotReady             pod/nvidia-dcgm-exporter-xglh6                         Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/kube-controller-manager-sabdiia01                  Node is not ready
+monitoring       47m         Warning   NodeNotReady             pod/monitoring-prometheus-node-exporter-5glk4          Node is not ready
+gpu-operator     47m         Warning   NodeNotReady             pod/nvidia-device-plugin-daemonset-2wxf2               Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/etcd-sabdiia01                                     Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/kube-scheduler-sabdiia01                           Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/kube-proxy-jr9r5                                   Node is not ready
+kube-system      47m         Warning   NodeNotReady             pod/kube-multus-ds-hkk4p                               Node is not ready
+gpu-operator     47m         Warning   NodeNotReady             pod/nvidia-operator-validator-zcqsk                    Node is not ready
+gpu-operator     47m         Warning   NodeNotReady             pod/gpu-feature-discovery-9q4lm                        Node is not ready
+vllms            13m         Warning   FailedScheduling         pod/vllm-server-8bc76db4-jp5mz                         0/3 nodes are available: 1 node(s) were unschedulable, 2 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption is no
+vllms            4m11s       Warning   FailedScheduling         pod/vllm-server-8bc76db4-jp5mz                         0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption
+default          2m41s       Warning   Rebooted                 node/sabdiia01                                         Node sabdiia01 has been rebooted, boot id: a830c30f-e592-494d-aeae-b537c45ea6f1
+vllms            2m41s       Warning   FailedScheduling         pod/vllm-server-8bc76db4-jp5mz                         0/3 nodes are available: 3 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No
+monitoring       2m40s       Warning   Unhealthy                pod/monitoring-prometheus-node-exporter-5glk4          Liveness probe failed: Get "http://192.168.50.151:9100/": dial tcp 192.168.50.151:9100: connect: connection refused
+kube-system      2m36s       Warning   Unhealthy                pod/calico-node-64shr                                  Readiness probe failed: calico/node is not ready: BIRD is not ready: Error querying BIRD: unable to connect to BIRDv4 socket: dial unix /var/
+kube-system      2m35s       Warning   Unhealthy                pod/calico-node-64shr                                  Readiness probe failed: calico/node is not ready: BIRD is not ready: Error querying BIRD: unable to connect to BIRDv4 socket: dial unix /var/
+metallb-system   2m19s       Warning   Unhealthy                pod/speaker-cjqcl                                      Liveness probe failed: Get "http://192.168.50.151:7472/metrics": dial tcp 192.168.50.151:7472: connect: connection refused
+metallb-system   2m12s       Warning   Unhealthy                pod/speaker-cjqcl                                      Readiness probe failed: Get "http://192.168.50.151:7472/metrics": dial tcp 192.168.50.151:7472: connect: connection refused
+metallb-system   2m8s        Warning   BackOff                  pod/speaker-cjqcl                                      Back-off restarting failed container speaker in pod speaker-cjqcl_metallb-system(2a872e02-684c-4fab-8fa3-62cd211f97ce)
+gpu-operator     118s        Warning   FailedCreatePodSandBox   pod/nvidia-operator-validator-zcqsk                    Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "7968b806d75c9333e647be8fda9c8d03fe98500
+gpu-operator     118s        Warning   FailedCreatePodSandBox   pod/nvidia-operator-validator-zcqsk                    Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "66dda08c6229935d67f85a3121dc14c2dac5204
+gpu-operator     117s        Warning   FailedCreatePodSandBox   pod/nvidia-device-plugin-daemonset-2wxf2               Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "0741c2cffbe6ae128654ec2fe678f4f6c887a16
+gpu-operator     117s        Warning   FailedCreatePodSandBox   pod/gpu-feature-discovery-9q4lm                        Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "38f9d0f104232b9ea458f1917edd8748c3f8c4e
+gpu-operator     116s        Warning   FailedCreatePodSandBox   pod/gpu-feature-discovery-9q4lm                        Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "03ca18c5e2f2bffeee340c00c3bc639c9059db0
+gpu-operator     115s        Warning   FailedCreatePodSandBox   pod/nvidia-device-plugin-daemonset-2wxf2               Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "811e74d467ca0319d0f89b44392c4e12d074704
+gpu-operator     115s        Warning   FailedCreatePodSandBox   pod/nvidia-dcgm-exporter-xglh6                         Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "9d06a8b40d859d4fe65b92821e0a4e01484baf6
+gpu-operator     114s        Warning   FailedCreatePodSandBox   pod/nvidia-dcgm-exporter-xglh6                         Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "14bdb668b81c7f0ba79c713b4d9b44921cd4f28
+gpu-operator     105s        Warning   FailedCreatePodSandBox   pod/nvidia-operator-validator-zcqsk                    Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "37cc545f2dca356097fa4e7c58e33e1e42ec13a
+gpu-operator     102s        Warning   FailedCreatePodSandBox   pod/nvidia-device-plugin-daemonset-2wxf2               Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "f8933d132e9f71b9e77ea948e07134d9baa3017
+gpu-operator     102s        Warning   FailedCreatePodSandBox   pod/gpu-feature-discovery-9q4lm                        Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox "4a6a8d31f339c6d1dc936994c161e2bd5b0905d
+kube-system      95s         Warning   Unhealthy                pod/calico-node-64shr                                  Readiness probe errored and resulted in unknown state: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while 
+vllms            78s         Warning   FailedScheduling         pod/vllm-server-8bc76db4-jlvqv                         0/3 nodes are available: 3 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No
+vllms            9s          Warning   Unhealthy                pod/vllm-server-8bc76db4-jlvqv                         Startup probe failed: Get "http://10.244.179.100:8000/health": dial tcp 10.244.179.100:8000: connect: connection refused

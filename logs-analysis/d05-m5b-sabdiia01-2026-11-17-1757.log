@@ -1,0 +1,61 @@
+== sabdiia01  2026-11-17T17:57:41-03:00  D-05 M5b: smtp.abdi.com.br:25, autenticação vazia
+23795bbfbd870012fa26dfcab426b01cecbc8d77cf0913b9d415eb356108e644  d05-alertmanager-email-values.yaml
+d030c12dacfc8d0d72d85ba96c52a495cecf6f78847df4b7fd2f5bb282adcbdd  d05-alerta-teste.yaml
+### 0. o que o M5 deixou   17:57:41 = 20:57:41 UTC
+Error from server (NotFound): prometheusrules.monitoring.coreos.com "d05-alerta-teste" not found
+time=2026-11-17T20:52:55.249Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=2 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEA7-10-727CAB83-F5E0D12D}\""
+time=2026-11-17T20:52:55.777Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=3 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEA7-17-ABA33E4C-E3BA74D4}\""
+time=2026-11-17T20:52:56.936Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=4 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEA8-1B-89F62849-DD9FFB34}\""
+time=2026-11-17T20:52:58.797Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=5 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEAA-17-ABA33E4C-E3BA74D4}\""
+time=2026-11-17T20:53:00.629Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=6 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEAC-21-8E7BDC97-DECA9F17}\""
+time=2026-11-17T20:53:05.098Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=7 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEB1-3-ABA33E4C-E3BA74D4}\""
+time=2026-11-17T20:53:12.749Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=8 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEB8-14-727CAB83-F5E0D12D}\""
+time=2026-11-17T20:53:21.420Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=9 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEC1-10-2B55476F-C8FE9CDE}\""
+time=2026-11-17T20:53:32.273Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=10 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBECC-17-727CAB83-F5E0D12D}\""
+time=2026-11-17T20:53:57.678Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=11 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBEE5-15-A7076739-E69F7B29}\""
+time=2026-11-17T20:54:33.070Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=12 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBF09-2-2B55476F-C8FE9CDE}\""
+time=2026-11-17T20:55:00.847Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=13 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBF24-1C-A7076739-E69F7B29}\""
+time=2026-11-17T20:55:46.149Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=14 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBF52-4-A7076739-E69F7B29}\""
+time=2026-11-17T20:56:24.816Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=15 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBF78-21-ABA33E4C-E3BA74D4}\""
+time=2026-11-17T20:57:37.722Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=16 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCBFC1-1C-2B55476F-C8FE9CDE}\""
+  smtp_from: noreply@abdi.com.br
+  smtp_hello: localhost
+  smtp_smarthost: smtp.abdi.com.br:25
+  smtp_auth_username: noreply@abdi.com.br
+  smtp_auth_password_file: /etc/alertmanager/secrets/d05-alertmanager-smtp/password
+  smtp_require_tls: false
+  smtp_tls_config:
+alertmanager_notification_requests_failed_total  22
+alertmanager_notification_requests_total  50
+alertmanager_notifications_total  29
+### 1. edições fora do Helm? (AC-41)   17:57:42
+revisão 8: nenhuma diferença; desfazer = helm rollback monitoring 8 -n monitoring
+### 2. helm upgrade   17:57:52
+8       	Tue Nov 17 17:50:24 2026	superseded	kube-prometheus-stack-91.3.0	v0.94.0    	Upgrade comple
+9       	Tue Nov 17 17:57:55 2026	deployed  	kube-prometheus-stack-91.3.0	v0.94.0    	Upgrade comple
+configuração nova após 30 s
+  smtp_from: noreply@abdi.com.br
+  smtp_hello: localhost
+  smtp_smarthost: smtp.abdi.com.br:25
+  smtp_require_tls: false
+  smtp_tls_config:
+### 3. teste   17:58:51 = 20:58:51 UTC
+prometheusrule.monitoring.coreos.com/d05-alerta-teste created
+ativo às 20:58:51 UTC
+time=2026-11-17T20:58:48.354Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=3 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC008-F-727CAB83-F5E0D12D}\""
+time=2026-11-17T20:58:49.437Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=4 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC009-16-8E7BDC97-DECA9F17}\""
+time=2026-11-17T20:58:51.459Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=5 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC00B-10-ABA33E4C-E3BA74D4}\""
+time=2026-11-17T20:58:54.936Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=6 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC00E-14-A7076739-E69F7B29}\""
+time=2026-11-17T20:58:57.150Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=7 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC011-4-2B55476F-C8FE9CDE}\""
+time=2026-11-17T20:59:04.592Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=8 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC018-15-A7076739-E69F7B29}\""
+time=2026-11-17T20:59:14.868Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=9 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC022-1F-89F62849-DD9FFB34}\""
+time=2026-11-17T20:59:25.314Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=10 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC02D-E-727CAB83-F5E0D12D}\""
+time=2026-11-17T20:59:37.723Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=11 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC039-10-2B55476F-C8FE9CDE}\""
+time=2026-11-17T21:00:13.924Z level=WARN source=retry_stage.go:165 msg="Notify attempt failed, will retry later" component=dispatcher receiver=vllm-email integration=email[0] aggrGroup="{}/{servico=\"vllm\"}:{alertname=\"TesteEmail\"}" attempts=12 err="create SMTP client: 554 \"Policy violation. Email Session ID: {6AFCC05D-7A-89F62849-DD9FFB34}\""
+prometheusrule.monitoring.coreos.com "d05-alerta-teste" deleted from vllms namespace
+### 4. contadores depois (a coleta é a cada 30 s)   18:00:51
+alertmanager_notification_requests_failed_total  45
+alertmanager_notification_requests_total  73
+alertmanager_notifications_failed_total other 2
+alertmanager_notifications_total  31
+== fim   18:01:36

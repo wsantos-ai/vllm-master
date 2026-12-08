@@ -798,6 +798,331 @@ kubectl rollout undo deploy/vllm-server -n vllms && \
   kubectl rollout status deploy/vllm-server -n vllms --timeout=45m
 ```
 
+## Bloco G4 — `cached_tokens` na resposta (servidor `sabdiia01`, bash; 2026-11-25)
+
+Pedido do usuário: acrescentar `--enable-prompt-tokens-details`. Com essa *flag*, a resposta passa a dizer quantos
+*tokens* da entrada vieram do *prefix cache*, no campo `usage.prompt_tokens_details.cached_tokens`. O *prefix
+caching* já vem ligado na `v0.19.1`. Conferido no código da *tag* em 2026-11-25 [F-061]:
+- padrão `False`;
+- o campo só aparece quando há *tokens* vindos do cache (com 0, fica de fora);
+- com *streaming*, ele só vem no bloco final de `usage`, e só se a requisição pedir
+  `"stream_options": {"include_usage": true}`.
+
+A *flag* não muda memória, contexto nem velocidade. O único custo é a troca das réplicas.
+
+O `apply` e a troca das réplicas seguem o mesmo caminho do G3:
+- aplica só o `Deployment`, com `-l app=vllm-server`;
+- troca uma réplica por vez, e o serviço fica com 2 de 3 réplicas por ~15 min;
+- se uma réplica reiniciar, desfaz com `rollout undo`;
+- guarda antes uma cópia em `d05-vllm-server-antes-g4-<data>.yaml`.
+
+Antes, envie o manifesto pelo E0-cópia.
+
+**Expectativa (escrita antes):**
+- seção 0: a *flag* ausente nos `args`;
+- seção 2: `trocou: sim`, ~4-5 min por réplica, sem reinício;
+- seção 3, em cada réplica: a linha `non-default args` com `'enable_prompt_tokens_details': True` `[hipótese: o
+  formato dessa linha não foi conferido no código]`;
+- seção 4, direto numa réplica, com o mesmo *prompt* de ~1.000 *tokens* que começa por um marcador único:
+  - chamada 1: `cached_tokens` ausente (cache vazio para esse começo);
+  - chamada 2: `cached_tokens` perto de `prompt_tokens`, um pouco menor e múltiplo de 16 `[hipótese: o cache guarda
+    blocos inteiros de 16 tokens]`;
+  - chamada 3, com *streaming* e `include_usage`: o campo no último bloco, com valor igual ao da chamada 2;
+  - as respostas das três chamadas iguais (`temperature 0`).
+
+```bash
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+{
+  echo "== $(hostname -s)  $(date -Is)  G4: --enable-prompt-tokens-details"
+  [ "$(hostname -s)" = sabdiia01 ] || { echo "ABORTA: rode em sabdiia01 (kubectl)"; exit 1; }
+  NS=vllms; MAN=vllm-nemo-gateway.yaml; TS=$(date +%F-%H%M)
+  grep -q -- '--enable-prompt-tokens-details' $MAN \
+    || { echo "ABORTA: $MAN sem a flag: envie a versão nova (E0-cópia)"; exit 1; }
+  grep -q -- '--max-model-len 32768 --gpu-memory-utilization 0.93' $MAN \
+    || { echo "ABORTA: $MAN sem 32768/0.93 (G3): versão antiga do manifesto"; exit 1; }
+  ARGS='{.spec.template.spec.containers[0].args[0]}'
+  FLAGS='--enable-prompt-tokens-details|--max-model-len [0-9]*'
+
+  echo "### 0. antes"
+  kubectl get deploy vllm-server -n $NS -o yaml > d05-vllm-server-antes-g4-$TS.yaml
+  ls -l d05-vllm-server-antes-g4-$TS.yaml
+  kubectl get deploy vllm-server -n $NS -o jsonpath="$ARGS" | grep -oE -- "$FLAGS"
+  kubectl get pods -n $NS -l app=vllm-server -o wide
+
+  echo "### 1. aplicar só o Deployment   $(date +%T)"
+  INI=$(date -u +%FT%TZ)
+  kubectl apply -f $MAN -l app=vllm-server --dry-run=server || { echo "ABORTA: dry-run"; exit 1; }
+  kubectl apply -f $MAN -l app=vllm-server
+
+  echo "### 2. troca uma réplica por vez (até 45 min; desfaz se uma nova reiniciar)   $(date +%T)"
+  J='{range .items[*]}{.metadata.name} {.metadata.creationTimestamp} '
+  C='.status.containerStatuses[0]'
+  J="$J{$C.restartCount} {$C.ready}"'{"\n"}{end}'
+  T0=$(date +%s); OK=nao
+  while [ $(( $(date +%s) - T0 )) -lt 2700 ]; do
+    sleep 30
+    Q=$(kubectl get pods -n $NS -l app=vllm-server -o jsonpath="$J")
+    echo "$(date +%T)"; echo "$Q" | sed 's/^/   /'
+    RUIM=$(echo "$Q" | awk -v i="$INI" '$2 >= i && $3 >= 1 {print $1; exit}')
+    if [ -n "$RUIM" ]; then
+      echo "FALHA: $RUIM reiniciou. Log da tentativa anterior:"
+      kubectl logs -n $NS $RUIM --previous 2>&1 | grep -E 'Error|error|unrecognized' \
+        | cut -c1-250 | tail -12
+      kubectl rollout undo deploy/vllm-server -n $NS
+      break
+    fi
+    kubectl rollout status deploy/vllm-server -n $NS --timeout=1s >/dev/null 2>&1 \
+      && { OK=sim; break; }
+  done
+  echo "trocou: $OK  ($(( ($(date +%s) - T0) / 60 )) min)"
+
+  echo "### 3. a flag no arranque de cada réplica"
+  for P in $(kubectl get pods -n $NS -l app=vllm-server -o jsonpath='{.items[*].metadata.name}'); do
+    echo "-- $P em $(kubectl get pod -n $NS $P -o jsonpath='{.spec.nodeName}')"
+    kubectl logs -n $NS $P 2>&1 | grep -m1 'non-default args' \
+      | grep -oE "'enable_prompt_tokens_details': [A-Za-z]+" || echo "   (não achei na linha)"
+    kubectl logs -n $NS $P 2>&1 | grep -E 'GPU KV cache size' | cut -c1-200
+  done
+
+  if [ "$OK" = sim ]; then
+    echo "### 4. mesmo prompt 3 vezes direto numa réplica (sem Kong)   $(date +%T)"
+    P=$(kubectl get pods -n $NS -l app=vllm-server -o jsonpath='{.items[0].metadata.name}')
+    echo "réplica: $P"
+    kubectl exec -i -n $NS $P -- python3 - <<'PY'
+import json, os, time, urllib.request
+U = 'http://127.0.0.1:8000/v1/chat/completions'
+H = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + os.environ['VLLM_API_KEY']}
+frase = 'O vLLM serve o modelo de linguagem em tres servidores com GPU no cluster. '
+txt = f'Marcador {time.time_ns()}. ' + frase * 60 + '\nResponda apenas: OK'
+base = {'model': 'mistralai/Mistral-Nemo-Instruct-2407', 'max_tokens': 5, 'temperature': 0,
+        'messages': [{'role': 'user', 'content': txt}]}
+def chama(corpo):
+    r = urllib.request.Request(U, json.dumps(corpo).encode(), H)
+    return urllib.request.urlopen(r, timeout=300)
+for i in (1, 2):
+    d = json.load(chama(base))
+    u = d['usage']
+    print(f"chamada {i}: prompt_tokens={u['prompt_tokens']} "
+          f"prompt_tokens_details={u.get('prompt_tokens_details')} "
+          f"resposta={d['choices'][0]['message']['content']!r}")
+corpo = dict(base, stream=True, stream_options={'include_usage': True})
+partes, uso = [], None
+for linha in chama(corpo):
+    linha = linha.decode().strip()
+    if not linha.startswith('data: ') or linha == 'data: [DONE]':
+        continue
+    b = json.loads(linha[6:])
+    if b.get('choices'):
+        partes.append(b['choices'][0]['delta'].get('content') or '')
+    if b.get('usage'):
+        uso = b['usage']
+print(f"chamada 3 (stream): usage={uso} resposta={''.join(partes)!r}")
+PY
+  fi
+
+  echo "### 5. estado final"
+  kubectl get deploy vllm-server -n $NS -o jsonpath="$ARGS" | grep -oE -- "$FLAGS"
+  kubectl get pods -n $NS -l app=vllm-server -o wide
+  echo "== fim $(date -Is)"
+} 2>&1 | tee d05-g4-$(hostname -s)-$(date +%F-%H%M).log
+```
+
+**Pronto se:**
+- `trocou: sim`;
+- a seção 5 mostra a *flag* nos `args`;
+- na seção 4, a chamada 2 e a chamada 3 trazem `{'cached_tokens': N}`, com N > 0.
+
+Se a seção 3 não achar a *flag* na linha `non-default args`, mas a seção 4 mostrar o campo, só o formato do log
+difere da expectativa: a *flag* está valendo.
+
+**Pelo Kong** `[não verificado]`: o Kong devolve o corpo do vLLM sem mexer no JSON, então o campo deve chegar igual às
+aplicações. Para conferir, rode a chamada do Bloco D3 duas vezes seguidas com o mesmo texto. Com uma pergunta curta,
+de menos de 16 *tokens*, o campo pode nem aparecer.
+
+### G4-desfazer (servidor `sabdiia01`, bash)
+
+Volta o `Deployment` à revisão anterior, sem a *flag*, trocando uma réplica por vez. No repositório, tire a *flag* e o
+comentário do G4 de `configs/vllm-nemo-gateway.yaml`, para o próximo `apply` não refazer a mudança.
+
+```bash
+kubectl rollout undo deploy/vllm-server -n vllms && \
+  kubectl rollout status deploy/vllm-server -n vllms --timeout=45m
+```
+
+## Bloco G5 — Log por requisição e `X-Request-Id` (servidor `sabdiia01`, bash; 2026-11-26; PD-40)
+
+**Reserva, não aplicado.** Em 2026-11-26 a equipe de desenvolvimento ficou satisfeita com os logs vistos pelo
+Freelens, e a PD-40 foi encerrada (§9). O manifesto **não** traz a *flag*. Para usar este bloco, acrescente antes
+`--enable-log-requests` ao `vllm serve` de `configs/vllm-nemo-gateway.yaml`, com um comentário que aponte para o
+AC-45; sem isso, o bloco aborta na conferência do manifesto.
+
+Pedido do usuário: a equipe de desenvolvimento quer ver o conteúdo das requisições. O conteúdo sai do log da
+aplicação (AC-45). Neste bloco, o vLLM passa a gravar uma linha por requisição em `INFO`, sem o texto, para casar com
+esse log pelo `X-Request-Id`. A mudança é só `--enable-log-requests`. Não liga `--enable-log-outputs` nem `DEBUG`,
+porque os dois gravam o texto de todos os usuários.
+
+Conferido no código da *tag* em 2026-11-26 [F-062]:
+- em `INFO` sai só `Received request <id>: params: ..., lora_request: ...`;
+- o `<id>` é `chatcmpl-<valor do X-Request-Id>`, quando o cabeçalho chega.
+
+O `apply` e a troca das réplicas seguem o G4:
+- aplica só o `Deployment`, com `-l app=vllm-server`;
+- troca uma réplica por vez, e o serviço fica com 2 de 3 réplicas por ~15 min;
+- se uma réplica reiniciar, desfaz com `rollout undo`;
+- guarda antes uma cópia em `d05-vllm-server-antes-g5-<data>.yaml`.
+
+**Se o G4 ainda não foi aplicado no *cluster*** (não há log dele em `logs-analysis/`), o manifesto traz também
+`--enable-prompt-tokens-details`. A seção 0 mostra o que está valendo. As duas *flags* não mudam memória nem velocidade,
+então entrarem juntas não estraga nenhuma medição.
+
+Antes, envie o manifesto pelo E0-cópia.
+
+**Expectativa (escrita antes):**
+- seção 0: sem `--enable-log-requests` nos `args`;
+- seção 2: `trocou: sim`, ~4-5 min por réplica, sem reinício;
+- seção 3, em cada réplica, `'enable_log_requests': True` na linha `non-default args` `[hipótese: formato da linha]`,
+  e a mensagem de arranque `Only limited information will be logged` (DEBUG desligado, F-062);
+- seção 4, direto numa réplica (sem Kong), com `X-Request-Id: g5-direto-<data-hora>`:
+  - `id` da resposta `chatcmpl-g5-direto-...` `[hipótese: o id do corpo é o ID da requisição]`;
+  - no log dessa réplica, `Received request chatcmpl-g5-direto-...: params: SamplingParams(...)`;
+  - **nenhuma** linha com o marcador do *prompt* (`MarcadorG5`): o texto não vai para o log.
+
+```bash
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+{
+  echo "== $(hostname -s)  $(date -Is)  G5: --enable-log-requests"
+  [ "$(hostname -s)" = sabdiia01 ] || { echo "ABORTA: rode em sabdiia01 (kubectl)"; exit 1; }
+  NS=vllms; MAN=vllm-nemo-gateway.yaml; TS=$(date +%F-%H%M)
+  grep -q -- '--enable-log-requests' $MAN \
+    || { echo "ABORTA: $MAN sem a flag: envie a versão nova (E0-cópia)"; exit 1; }
+  grep -q -- '--max-model-len 32768 --gpu-memory-utilization 0.93' $MAN \
+    || { echo "ABORTA: $MAN sem 32768/0.93 (G3): versão antiga do manifesto"; exit 1; }
+  ARGS='{.spec.template.spec.containers[0].args[0]}'
+  FLAGS='--enable-log-requests|--enable-prompt-tokens-details|--max-model-len [0-9]*'
+
+  echo "### 0. antes"
+  kubectl get deploy vllm-server -n $NS -o yaml > d05-vllm-server-antes-g5-$TS.yaml
+  ls -l d05-vllm-server-antes-g5-$TS.yaml
+  kubectl get deploy vllm-server -n $NS -o jsonpath="$ARGS" | grep -oE -- "$FLAGS"
+  kubectl get pods -n $NS -l app=vllm-server -o wide
+
+  echo "### 1. aplicar só o Deployment   $(date +%T)"
+  INI=$(date -u +%FT%TZ)
+  kubectl apply -f $MAN -l app=vllm-server --dry-run=server || { echo "ABORTA: dry-run"; exit 1; }
+  kubectl apply -f $MAN -l app=vllm-server
+
+  echo "### 2. troca uma réplica por vez (até 45 min; desfaz se uma nova reiniciar)   $(date +%T)"
+  J='{range .items[*]}{.metadata.name} {.metadata.creationTimestamp} '
+  C='.status.containerStatuses[0]'
+  J="$J{$C.restartCount} {$C.ready}"'{"\n"}{end}'
+  T0=$(date +%s); OK=nao
+  while [ $(( $(date +%s) - T0 )) -lt 2700 ]; do
+    sleep 30
+    Q=$(kubectl get pods -n $NS -l app=vllm-server -o jsonpath="$J")
+    echo "$(date +%T)"; echo "$Q" | sed 's/^/   /'
+    RUIM=$(echo "$Q" | awk -v i="$INI" '$2 >= i && $3 >= 1 {print $1; exit}')
+    if [ -n "$RUIM" ]; then
+      echo "FALHA: $RUIM reiniciou. Log da tentativa anterior:"
+      kubectl logs -n $NS $RUIM --previous 2>&1 | grep -E 'Error|error|unrecognized' \
+        | cut -c1-250 | tail -12
+      kubectl rollout undo deploy/vllm-server -n $NS
+      break
+    fi
+    kubectl rollout status deploy/vllm-server -n $NS --timeout=1s >/dev/null 2>&1 \
+      && { OK=sim; break; }
+  done
+  echo "trocou: $OK  ($(( ($(date +%s) - T0) / 60 )) min)"
+
+  echo "### 3. a flag no arranque de cada réplica"
+  for P in $(kubectl get pods -n $NS -l app=vllm-server -o jsonpath='{.items[*].metadata.name}'); do
+    echo "-- $P em $(kubectl get pod -n $NS $P -o jsonpath='{.spec.nodeName}')"
+    kubectl logs -n $NS $P 2>&1 | grep -m1 'non-default args' \
+      | grep -oE "'enable_log_requests': [A-Za-z]+" || echo "   (não achei na linha)"
+    kubectl logs -n $NS $P 2>&1 | grep -m1 -E 'enable-log-requests|Only limited information' \
+      | cut -c1-250
+  done
+
+  if [ "$OK" = sim ]; then
+    echo "### 4. chamada direta numa réplica, com X-Request-Id (sem Kong)   $(date +%T)"
+    P=$(kubectl get pods -n $NS -l app=vllm-server -o jsonpath='{.items[0].metadata.name}')
+    RID=g5-direto-$(date +%Y%m%d-%H%M%S)
+    echo "réplica: $P   X-Request-Id: $RID"
+    kubectl exec -i -n $NS $P -- env RID=$RID python3 - <<'PY'
+import json, os, urllib.request
+U = 'http://127.0.0.1:8000/v1/chat/completions'
+H = {'Content-Type': 'application/json', 'X-Request-Id': os.environ['RID'],
+     'Authorization': 'Bearer ' + os.environ['VLLM_API_KEY']}
+c = {'model': 'mistralai/Mistral-Nemo-Instruct-2407', 'max_tokens': 5, 'temperature': 0,
+     'messages': [{'role': 'user', 'content': 'MarcadorG5. Responda apenas: OK'}]}
+r = urllib.request.Request(U, json.dumps(c).encode(), H)
+d = json.load(urllib.request.urlopen(r, timeout=120))
+print(f"id da resposta: {d['id']}   resposta: {d['choices'][0]['message']['content']!r}")
+PY
+    sleep 2
+    echo "-- linhas do log com o ID (esperado: Received request chatcmpl-$RID: params: ...)"
+    kubectl logs -n $NS $P --since=5m 2>&1 | grep -F "$RID" | cut -c1-400
+    echo "-- linhas com o texto do prompt (esperado: 0)"
+    kubectl logs -n $NS $P --since=5m 2>&1 | grep -c MarcadorG5
+  fi
+
+  echo "### 5. estado final"
+  kubectl get deploy vllm-server -n $NS -o jsonpath="$ARGS" | grep -oE -- "$FLAGS"
+  kubectl get pods -n $NS -l app=vllm-server -o wide
+  echo "== fim $(date -Is)"
+} 2>&1 | tee d05-g5-$(hostname -s)-$(date +%F-%H%M).log
+```
+
+**Pronto se:**
+- `trocou: sim`;
+- a seção 5 mostra `--enable-log-requests` nos `args`;
+- a seção 4 traz uma linha `Received request chatcmpl-g5-direto-...` e `0` linhas com `MarcadorG5`.
+
+Se a seção 4 mostrar `MarcadorG5` no log, o texto está indo para o log, ao contrário do que diz o código lido.
+Rode o G5-desfazer e traga o log.
+
+### G5-kong — A mesma chamada pelo Kong (notebook, PowerShell; depois do G5)
+
+Uma chamada com a chave do `wsantos` e `X-Request-Id: pd40-<data-hora>`. A chave é lida do arquivo que o E1 copiou e
+não vai para a linha de comando nem para o log. Rode no terminal do VS Code com o perfil PowerShell:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File C:\www\vllm-master\runbooks\ps\d05-g5.ps1
+```
+
+**Expectativa:** `HTTP/1.1 200` e `id: chatcmpl-pd40-...`, se o Kong repassa o cabeçalho sem trocá-lo `[hipótese]`.
+Se o `id` vier com outro valor, o Kong tirou ou trocou o cabeçalho, e a correlação precisa de outro caminho (PD-40).
+O log vai para `logs-analysis/d05-g5-kong-<máquina>-<data>.log`.
+
+### G5-ver — O ID do Kong no log do vLLM (servidor `sabdiia01`, bash; depois do G5-kong)
+
+Lê os últimos 30 min das 3 réplicas: a chamada pelo Kong cai em uma delas.
+
+```bash
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+{ echo "== $(hostname -s)  $(date -Is)  G5-ver: X-Request-Id pd40- no log do vLLM"
+  # com -l, o kubectl lê só 10 linhas por pod sem --tail=-1
+  kubectl logs -n vllms -l app=vllm-server --prefix --since=30m --tail=-1 2>&1 \
+    | grep -F 'Received request chatcmpl-pd40-' | cut -c1-400
+  N=$(kubectl logs -n vllms -l app=vllm-server --since=30m --tail=-1 2>&1 \
+    | grep -c 'Received request')
+  echo "-- todas as linhas Received request dos últimos 30 min: $N"
+} 2>&1 | tee d05-g5-ver-$(hostname -s)-$(date +%F-%H%M).log
+```
+
+**Fecha a PD-40 se:** uma linha `Received request chatcmpl-pd40-<o mesmo valor do G5-kong>`. Traga os três logs
+(G5, G5-kong, G5-ver).
+
+### G5-desfazer (servidor `sabdiia01`, bash)
+
+Volta o `Deployment` à revisão anterior, sem a *flag*, trocando uma réplica por vez. No repositório, tire
+`--enable-log-requests` e o comentário do G5 de `configs/vllm-nemo-gateway.yaml`, para o próximo `apply` não refazer a
+mudança.
+
+```bash
+kubectl rollout undo deploy/vllm-server -n vllms && \
+  kubectl rollout status deploy/vllm-server -n vllms --timeout=45m
+```
+
 ## Bloco C — Consumidores a partir da lista (servidor `sabdiia01`, bash; repetível)
 
 Lê `d05-consumidores.txt`, copiado pelo E0, e:
@@ -984,6 +1309,20 @@ a faixa dos nós do cluster dth, pedida pela infraestrutura: o *pod* do NIB sai 
 De 01 não dá para ver o limite: o `ip-restriction` responde `403` antes de o `rate-limiting` rodar. O limite é confirmado na 1ª chamada do NIB com `curl -i`: os cabeçalhos devem trazer `X-RateLimit-Limit-Minute: 300`, não `120`. A precedência do plugin do consumidor sobre o da rota vem da doc [F-059] e ainda não foi testada aqui.
 
 O teste que vale é o 1º chamado de dentro do *pod* do NIB. `200` confirma a faixa. `403 IP address not allowed: <ip>` mostra o IP que chega ao Kong: se não for `192.168.41.x`, há outro NAT no caminho e a lista tem de mudar.
+
+**Rodada de 2026-11-30, `abdi-hmg` (expectativa escrita antes).** Entra o consumidor `abdi-hmg` com `192.168.1.1`
+(pedido do usuário; sem D1 antes):
+- seção 1: 7 atores; `abdi-hmg: 192.168.1.1  limite/min: 120 (o da rota)`;
+- seção 2: `abdi-hmg: chave nova` e os outros 6 `mantida`; só `d05-ip-abdi-hmg` e o `KongConsumer` `abdi-hmg` são
+  criados, os demais ficam `unchanged`;
+- seção 4: `abdi-hmg` `PROGRAMMED True`;
+- seção 5: `403` para os 7 (01 está fora de todas as listas);
+- seção 6: 7 arquivos, com `d05-chave-abdi-hmg.env` novo.
+
+O teste que vale é o 1º chamado da homologação: `200`, ou `403 IP address not allowed: <ip>` com o IP que chega ao Kong.
+
+**Resultado (15:36, [log](../logs-analysis/d05-c-sabdiia01-2026-11-30-1536.log)):** tudo como esperado; de 01, os 7 com
+`403 IP address not allowed: 10.244.179.64`. Falta o 1º chamado da homologação `[não executado]`.
 
 **Entregar as chaves.** Copie os arquivos para a estação:
 `scp "${u}@192.168.50.151:/home/utec/vllm-estudo/d05-chave-*.env" "$env:USERPROFILE\.vllm-estudo\"`.

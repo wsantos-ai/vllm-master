@@ -1,0 +1,16 @@
+== sabdiia01  2026-11-30T12:27:04-03:00  D-05 A-confere (só leitura)
+d05-gpu avaliado em 2026-11-30T15:27:03.795169393Z
+   GpuEstrangulada ok inactive 
+   GpuQuente ok inactive 
+   GpuSemMetricas ok inactive 
+d05-kong avaliado em 2026-11-30T15:26:57.646396572Z
+   KongErros5xx ok inactive 
+   KongLimiteDoAtor ok inactive 
+   KongSemMetricas ok inactive 
+d05-vllm avaliado em 2026-11-30T15:26:42.287300675Z
+   VllmReplicaFora ok inactive 
+   VllmFila ok inactive 
+   VllmKvCacheAlto ok inactive 
+   VllmPreempcoes ok inactive 
+   VllmLatenciaAlta ok inactive 
+   VllmFilaLonga ok inactive 

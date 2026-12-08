@@ -46,3 +46,8 @@ crp            172.16.30.201 172.16.254.0/24
 # (a equipe: o IP da VPN muda a cada conexão, .28 e depois .5). Enquanto valer, qualquer máquina na VPN com a chave
 # do nib-dth passa; a mesma faixa já vale para o wsantos.
 nib-dth        192.168.41.0/24 172.16.254.0/24  limite=300
+# responsável: a definir (pedido do usuário, 2026-11-30)
+# abdi-hmg: ambiente de homologação da ABDI, IP 192.168.1.1 informado pelo usuário (2026-11-30), sem teste de rede
+# (D1) antes. Um IP terminado em .1 costuma ser o gateway de uma rede [hipótese]: se for um NAT, toda máquina atrás
+# dele com esta chave passa. O 1º chamado confirma: 200, ou 403 "IP address not allowed: <ip>" com o IP real.
+abdi-hmg       192.168.1.1

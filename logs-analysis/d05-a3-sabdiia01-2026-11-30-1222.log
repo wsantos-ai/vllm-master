@@ -1,0 +1,22 @@
+== sabdiia01  2026-11-30T12:22:22-03:00  D-05 A3: piso na latência e VllmFilaLonga (AC-48)
+c2100fc068b762ed5e74a7a3dfe128fe80b3e385964e7291c3e7e62482c52d26  d05-alertas.yaml
+### 0. cópia do que está no cluster   12:22:22
+-rw-r--r-- 1 root root 10782 Nov 30 12:22 d05-alertas-antes-2026-11-30-1222.yaml
+### 1. validação e aplicação   12:22:22
+prometheusrule.monitoring.coreos.com/d05-alertas configured (server dry run)
+prometheusrule.monitoring.coreos.com/d05-alertas configured
+### 2. regras carregadas? (até 5 min)   12:22:25
+laço: 2 volta(s)
+d05-gpu GpuEstrangulada ok inactive 
+d05-gpu GpuQuente ok inactive 
+d05-gpu GpuSemMetricas ok inactive 
+d05-kong KongErros5xx ok inactive 
+d05-kong KongLimiteDoAtor ok inactive 
+d05-kong KongSemMetricas ok inactive 
+d05-vllm VllmReplicaFora unknown unknown 
+d05-vllm VllmFila unknown unknown 
+d05-vllm VllmKvCacheAlto unknown unknown 
+d05-vllm VllmPreempcoes unknown unknown 
+d05-vllm VllmLatenciaAlta unknown unknown 
+d05-vllm VllmFilaLonga unknown unknown 
+12 regras d05

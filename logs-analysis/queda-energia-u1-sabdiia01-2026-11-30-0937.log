@@ -1,0 +1,139 @@
+== sabdiia01  2026-11-30T09:37:26-03:00  U1: uncordon de sabdiia03 (autorizado: admin, 2026-11-10)
+### 0. antes
+NAME        STATUS                     ROLES           AGE   VERSION   INTERNAL-IP      EXTERNAL-IP   OS-IMAGE                  KERNEL-VERSION                             CONTAINER-RUNTIME
+sabdiia01   Ready                      control-plane   76d   v1.37.2   192.168.50.151   <none>        Oracle Linux Server 9.8   6.12.0-207.111.5.6.el9uek.x86_64 (amd64)   containerd://2.4.2
+sabdiia02   Ready                      control-plane   76d   v1.37.1   192.168.50.152   <none>        Oracle Linux Server 9.8   6.12.0-207.111.5.6.el9uek.x86_64 (amd64)   containerd://2.4.2
+sabdiia03   Ready,SchedulingDisabled   control-plane   76d   v1.37.3   192.168.50.150   <none>        Oracle Linux Server 9.9   6.12.0-208.112.5.4.el9uek.x86_64 (amd64)   containerd://2.4.2
+N                            NODE        PHASE     READY    RST
+vllm-server-8bc76db4-89pk9   sabdiia02   Running   true     0
+vllm-server-8bc76db4-m5l9n   <none>      Pending   <none>   <none>
+vllm-server-8bc76db4-rsnmb   sabdiia01   Running   true     0
+NAME                                                     READY   STATUS    RESTARTS        AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+prometheus-monitoring-kube-prometheus-prometheus-0       0/2     Pending   0               2d15h   <none>           <none>      <none>           <none>
+
+### 1. uncordon (desfazer: kubectl cordon sabdiia03)
+node/sabdiia03 uncordoned
+NAME        STATUS   ROLES           AGE   VERSION
+sabdiia03   Ready    control-plane   76d   v1.37.3
+
+### 2. réplicas prontas, a cada 15 s (até 20 min)
+09:37:27  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Pending false 0
+09:37:42  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Pending false 0
+09:37:57  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Pending false 0
+09:38:12  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Pending false 0
+09:38:28  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:38:43  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:38:58  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:39:13  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:39:28  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:39:43  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:39:58  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:40:13  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:40:28  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:40:43  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:40:59  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:41:14  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:41:29  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:41:44  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:41:59  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:42:14  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:42:29  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:42:44  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:42:59  prontas: 1/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running false 0
+09:43:14  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:43:30  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:43:45  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:44:00  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:44:15  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:44:30  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:44:45  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:45:00  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:45:15  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:45:30  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:45:45  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:46:01  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:46:16  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:46:31  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:46:46  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:47:01  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:47:16  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:47:31  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:47:46  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:48:01  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:48:16  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:48:32  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:48:47  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:49:02  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:49:17  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:49:32  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:49:47  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:50:02  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:50:17  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:50:32  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:50:47  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:51:03  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:51:18  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:51:33  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:51:48  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:52:03  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:52:18  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:52:33  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:52:48  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:53:03  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:53:18  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:53:34  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:53:49  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:54:04  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:54:19  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:54:34  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:54:49  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:55:04  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:55:19  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:55:34  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:55:49  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:56:05  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:56:20  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:56:35  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:56:50  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:57:05  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+09:57:20  prontas: 2/3  em 03: vllm-server-8bc76db4-m5l9n sabdiia03 Running true 0
+
+### 3. depois
+NAME                         READY   STATUS    RESTARTS   AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+vllm-server-8bc76db4-m5l9n   1/1     Running   0          2d15h   10.244.50.185    sabdiia03   <none>           <none>
+vllm-server-8bc76db4-npqk8   0/1     Pending   0          17m     <none>           <none>      <none>           <none>
+vllm-server-8bc76db4-rsnmb   1/1     Running   0          2d17h   10.244.179.105   sabdiia01   <none>           <none>
+pod em 03: pod/vllm-server-8bc76db4-m5l9n
+(APIServer pid=1) INFO 11-30 12:39:27 [utils.py:233] non-default args: {'model_tag': '/hf-cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407/snapshots/04d8a90549d23fc6bd7f642064003592df51e9b3', 'enable_auto_tool_choice': True, 'tool_call_parser': 'mistral
+(EngineCore pid=199) INFO 11-30 12:42:36 [gpu_worker.py:436] Available KV cache memory: 5.27 GiB
+(EngineCore pid=199) INFO 11-30 12:42:36 [gpu_worker.py:470] In v0.19, CUDA graph memory profiling will be enabled by default (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1), which more accurately accounts for CUDA graph memory during KV cache allocation. To try 
+(EngineCore pid=199) INFO 11-30 12:42:36 [kv_cache_utils.py:1319] GPU KV cache size: 34,528 tokens
+(EngineCore pid=199) INFO 11-30 12:42:36 [kv_cache_utils.py:1324] Maximum concurrency for 32,768 tokens per request: 1.05x
+(APIServer pid=1) INFO 11-30 12:56:42 [loggers.py:259] Engine 000: Avg prompt throughput: 54.9 tokens/s, Avg generation throughput: 2.7 tokens/s, Running: 0 reqs, Waiting: 1 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=1) INFO 11-30 12:56:52 [loggers.py:259] Engine 000: Avg prompt throughput: 667.0 tokens/s, Avg generation throughput: 3.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=1) INFO 11-30 12:57:02 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 1 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=1) INFO 11-30 12:57:12 [loggers.py:259] Engine 000: Avg prompt throughput: 716.5 tokens/s, Avg generation throughput: 3.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 22.5%, Prefix cache hit rate: 3.6%
+(APIServer pid=1) INFO 11-30 12:57:22 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 3.6%
+(APIServer pid=1) INFO 11-30 12:57:32 [loggers.py:259] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 3.6%
+Events:
+  Type     Reason                  Age                    From               Message
+  ----     ------                  ----                   ----               -------
+  Warning  FailedScheduling        20m (x703 over 2d10h)  default-scheduler  0/3 nodes are available: 1 node(s) were unschedulable, 2 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+  Normal   Scheduled               20m                    default-scheduler  Successfully assigned vllms/vllm-server-8bc76db4-m5l9n to sabdiia03
+  Warning  FailedCreatePodSandBox  19m                    kubelet            Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "b3179a7068a274a3af48568577c3595e4b5c719cd9ab3eff5feb1a15a21b2e08": plugin type="multus-shim" name="multus-cni-network" failed (add): CmdAdd (shim): failed to send CNI request: Post "http://dummy/cni": EOF: StdinData: {"capabilities":{"portMappings":true},"clusterNetwork":"/host/etc/cni/net.d/10-calico.conflist","cniVersion":"0.3.1","logLevel":"verbose","logToStderr":true,"name":"multus-cni-network","type":"multus-shim"}
+  Normal   AddedInterface          19m                    multus             Add eth0 [10.244.50.185/32] from k8s-pod-network
+  Normal   Pulled                  19m                    kubelet            spec.containers{vllm}: Container image "vllm/vllm-openai:v0.19.1" already present on machine and can be accessed by the pod
+  Normal   Created                 19m                    kubelet            spec.containers{vllm}: Container created
+  Normal   Started                 19m                    kubelet            spec.containers{vllm}: Container started
+  Warning  Unhealthy               14m (x28 over 19m)     kubelet            spec.containers{vllm}: Startup probe failed: Get "http://10.244.50.185:8000/health": dial tcp 10.244.50.185:8000: connect: connection refused
+  cpu                9185m (32%)   16200m (57%)
+  memory             33442Mi (7%)  68098Mi (15%)
+  nvidia.com/gpu     1             1
+NAME                ADDRESSTYPE   PORTS   ENDPOINTS                      AGE
+vllm-server-ggf5b   IPv4          8000    10.244.179.105,10.244.50.185   22d
+
+### 4. Prometheus e pods fora do normal
+09:57:36 prometheus-monitoring-kube-prometheus-prometheus-0 2/2 Running 0 2d15h
+vllms            embeddings-bge-m3-69d45887b5-q5dzm                            0/1   Pending     0                 17m     <none>           <none>      <none>   <none>
+vllms            vllm-server-8bc76db4-npqk8                                    0/1   Pending     0                 17m     <none>           <none>      <none>   <none>
+(nenhuma linha acima = todos os pods Running e prontos)

@@ -1,0 +1,2 @@
+# Scripts levados ao servidor: sempre LF (core.autocrlf=true trocaria por CRLF e o bash quebraria)
+*.sh text eol=lf

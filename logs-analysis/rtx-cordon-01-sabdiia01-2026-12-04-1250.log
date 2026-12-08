@@ -1,0 +1,49 @@
+== sabdiia01  2026-12-04T12:50:29-03:00
+### 0. antes
+NAME        STATUS   ROLES           AGE   VERSION
+sabdiia01   Ready    control-plane   80d   v1.37.3
+NAME                         READY   STATUS             RESTARTS        AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+vllm-server-8bc76db4-jlvqv   0/1     CrashLoopBackOff   5 (2m26s ago)   11m     10.244.179.100   sabdiia01   <none>           <none>
+vllm-server-8bc76db4-m5l9n   1/1     Running            0               6d18h   10.244.50.185    sabdiia03   <none>           <none>
+vllm-server-8bc76db4-vf442   1/1     Running            0               4d1h    10.244.182.186   sabdiia02   <none>           <none>
+### 1. cordon (desfazer: kubectl uncordon sabdiia01)
+node/sabdiia01 cordoned
+### 2. apaga a replica de 01 (o Deployment recria; deve ficar Pending)
+pod "vllm-server-8bc76db4-jlvqv" deleted from vllms namespace
+### 3. depois de 30 s
+NAME                         READY   STATUS    RESTARTS   AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+vllm-server-8bc76db4-g5kcg   0/1     Pending   0          31s     <none>           <none>      <none>           <none>
+vllm-server-8bc76db4-m5l9n   1/1     Running   0          6d18h   10.244.50.185    sabdiia03   <none>           <none>
+vllm-server-8bc76db4-vf442   1/1     Running   0          4d1h    10.244.182.186   sabdiia02   <none>           <none>
+Unschedulable:      true
+  nvidia.com/gpu     0           0
+Events:
+  Type     Reason            Age                From               Message
+  ----     ------            ----               ----               -------
+  Warning  FailedScheduling  31s (x2 over 31s)  default-scheduler  0/3 nodes are available: 1 node(s) were unschedulable, 2 Insufficient nvidia.com/gpu. preemption: 0/3 nodes are available: 1 Preemption is not helpful for scheduling, 2 No preemption victims found for incoming pod.
+NAME                ADDRESSTYPE   PORTS   ENDPOINTS                      AGE
+vllm-server-ggf5b   IPv4          8000    10.244.50.185,10.244.182.186   26d
+### 4. GPUs de 01
+index, name, memory.used [MiB]
+0, Tesla V100S-PCIE-32GB, 0 MiB
+1, NVIDIA RTX 2000 Ada Generation, 0 MiB
+### 5. device plugin: imagem e config (so leitura)
+nvidia-device-plugin nvcr.io/nvidia/k8s-device-plugin:v0.18.1
+    devicePlugin:
+      enabled: true
+      image: k8s-device-plugin
+      imagePullPolicy: IfNotPresent
+      repository: nvcr.io/nvidia
+      version: v0.18.1
+    driver:
+NAME                                              DATA   AGE
+default-gpu-clients                               1      77d
+default-mig-parted-config                         1      77d
+gpu-operator-node-feature-discovery-master-conf   1      77d
+gpu-operator-node-feature-discovery-worker-conf   1      77d
+kube-root-ca.crt                                  1      80d
+nvidia-container-toolkit-entrypoint               1      77d
+nvidia-device-plugin-entrypoint                   1      77d
+nvidia-mig-manager-entrypoint                     1      77d
+NAME        	NAMESPACE   	REVISION	UPDATED                                	STATUS  	CHART                	APP VERSION
+gpu-operator	gpu-operator	1       	2026-09-17 16:00:02.360431523 -0300 -03	deployed	gpu-operator-v25.10.1	v25.10.1   

@@ -56,6 +56,37 @@ nvidia-smi
 
 # resumo em CSV: modelo, memória, compute capability, PCIe atual/máx  [executado 2026-09-29]
 nvidia-smi --query-gpu=name,memory.total,compute_cap,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max,power.limit --format=csv
+
+# placas NVIDIA no barramento PCI, com ou sem driver carregado        [executado 2026-12-04]
+lspci -nn | grep -i nvidia
+
+# uma linha por GPU, com UUID (para casar com o que cada pod recebeu) [executado 2026-12-04]
+nvidia-smi -L
+
+# processos por GPU física (UUID), quando o nó tem mais de uma        [executado 2026-12-04]
+nvidia-smi --query-compute-apps=pid,process_name,gpu_uuid,used_memory --format=csv
+```
+
+Nó com mais de uma GPU (servidor, bash com `kubectl`, em 01 ou 02; uso em
+[teste-separacao-gpu-01.md](runbooks/teste-separacao-gpu-01.md)):
+
+```bash
+# todos os recursos anunciados pelo nó, inclusive nvidia.com/<outro nome> [não executado]
+kubectl get node sabdiia01 -o jsonpath='{.status.capacity}'
+
+# GPUs oferecidas por DRA (vazio ou "the server doesn't have a resource type": sem DRA) [não executado]
+kubectl get deviceclasses
+kubectl get resourceslices -o wide
+```
+
+Qual GPU física um *pod* recebeu (servidor, bash com `kubectl`, em 01 ou 02):
+
+```bash
+# GPU que cada réplica enxerga; casar o UUID com nvidia-smi -L do host  [não executado]
+# (printenv NVIDIA_VISIBLE_DEVICES devolve "void" neste cluster: não serve, 2026-12-04)
+for p in $(kubectl get pods -n vllms -l app=vllm-server -o name); do
+  echo "$p"; kubectl exec -n vllms "$p" -- nvidia-smi -L
+done
 ```
 
 ### Qual GPU está livre?
@@ -361,6 +392,27 @@ kubectl get pods -n vllms -o custom-columns='POD:.metadata.name,NO:.spec.nodeNam
 kubectl describe nodes | grep -E '^Name:|nvidia.com/gpu'
 ```
 
+`Pending` depois de desligar os nós (queda de energia de 2026-11-27): Blocos Q1 e Q2 de
+[runbooks/diagnostico-pos-queda-energia.md](runbooks/diagnostico-pos-queda-energia.md).
+
+```bash
+# por que o agendador não põe o pod em nó nenhum (linha "0/3 nodes are available") [não executado]
+for P in $(kubectl -n vllms get pods --field-selector=status.phase=Pending -o name); do
+  kubectl -n vllms describe "$P" | sed -n '/^Events:/,$p'; done
+
+# taints, cordon e condições de cada nó                               [não executado]
+kubectl describe nodes | grep -E '^Name:|^Taints:|^ +node\.|^Unschedulable:|^  Ready '
+
+# no nó: kernel do boot tem o módulo nvidia? (kernel novo sem driver) [não executado]
+uname -r; lsmod | grep -E '^nvidia'; find /lib/modules/$(uname -r) -name 'nvidia*.ko*'
+
+# no nó: a GPU caiu do barramento?                                    [não executado]
+journalctl -k -b --no-pager | grep -iE 'NVRM|xid|fallen off'
+
+# no nó: imagens do containerd íntegras depois do desligamento        [não executado]
+ctr -n k8s.io images check | grep -E '^REF|vllm-openai'
+```
+
 Lição do caso: leia `--previous` antes de culpar a GPU ou a versão
 ([AC-07](ESTUDO-DE-CASO.md#ac-07)).
 
@@ -481,6 +533,9 @@ kubectl delete secret kong-cred-dev-1 -n vllms
 # o controlador do Kong aceitou a rota e os plugins? (procure TranslationFailed / ApplyFailed)   [não executado]
 kubectl get events -n vllms --sort-by=.lastTimestamp | tail -15
 
+# timeouts do Kong pedidos no Service do vLLM (o que está no cluster, não o que o Kong aplicou)   [não executado]
+kubectl get svc vllm-server -n vllms -o yaml | grep -E 'konghq.com/(connect|read|write)-timeout|retries'
+
 # chamada pelo Kong com os cabeçalhos num arquivo (a chave não vai para a linha de comando nem para o log)   [não executado]
 # usa a chave do consumidor "estacao" (arquivo do Bloco C) e o d05-corpo.json dos Blocos G1/C; o arquivo de cabeçalhos é apagado no fim
 cd /home/utec/vllm-estudo && ( umask 077; . ./d05-chave-estacao.env; printf 'apikey: %s\nAuthorization: Bearer %s\n' "$CHAVE_KONG" "$CHAVE_VLLM" > d05-h.txt
@@ -504,8 +559,11 @@ PowerShell `[não executado]`.
 
 ### Chamar o vLLM pelo Kong a partir do notebook (consumidor `wsantos`)
 
-Estação (notebook), PowerShell 7. Traz o arquivo de chave (fica fora do repositório) e faz uma pergunta.
+Estação (notebook), **PowerShell 7** (`pwsh`). Traz o arquivo de chave (fica fora do repositório) e faz uma pergunta.
 `-SkipCertificateCheck`: o Kong usa certificado autoassinado (PD-34). `[não executado]`
+**No Windows PowerShell 5.1** (o que abre por padrão) esse parâmetro não existe:
+`Não é possível localizar um parâmetro que coincida com o nome de parâmetro 'SkipCertificateCheck'` (2026-11-30). Nesse
+caso a requisição nem sai. Rode `pwsh` antes, ou use a variante para o 5.1 logo abaixo.
 
 ```powershell
 $d = "$env:USERPROFILE\.vllm-estudo"; New-Item -ItemType Directory -Force $d | Out-Null
@@ -517,6 +575,26 @@ $b = @{ model = $c.MODELO; messages = $m; max_tokens = 100; temperature = 0 } |
   ConvertTo-Json -Depth 5
 $r = Invoke-RestMethod "$($c.BASE_URL)/chat/completions" -Method Post -Headers $h `
   -ContentType "application/json; charset=utf-8" -Body $b -SkipCertificateCheck
+$r.choices[0].message.content
+```
+
+Variante para o **Windows PowerShell 5.1**. Faz três ajustes: TLS 1.2, aceita o certificado autoassinado (vale para a
+janela inteira, então feche-a depois) e envia o corpo em *bytes* UTF-8. Sem o último, o `é` da pergunta não sai em
+UTF-8 (ver §9, 2026-11-16). A resposta pode vir com acentos trocados (`BrasÃ­lia`): o 5.1 lê como Latin-1 quando o
+servidor não informa o *charset*. `[não executado]`
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+[Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+$c = Get-Content "$env:USERPROFILE\.vllm-estudo\d05-chave-wsantos.env" -Raw |
+  ConvertFrom-StringData
+$h = @{ apikey = $c.CHAVE_KONG; Authorization = "Bearer $($c.CHAVE_VLLM)" }
+$m = @(@{ role = "user"; content = "Qual é a capital do Brasil?" })
+$b = @{ model = $c.MODELO; messages = $m; max_tokens = 100; temperature = 0 } |
+  ConvertTo-Json -Depth 5
+$r = Invoke-RestMethod "$($c.BASE_URL)/chat/completions" -Method Post -Headers $h `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([Text.Encoding]::UTF8.GetBytes($b))
 $r.choices[0].message.content
 ```
 
@@ -817,6 +895,49 @@ ssh -N -L 8444:127.0.0.1:8444 -L 8445:192.168.50.151:32616 utec@192.168.50.151
 
 No navegador, abra `https://localhost:8444` uma vez e aceite o certificado (autoassinado); depois abra
 `https://localhost:8445`.
+
+### O que o vLLM registra de cada requisição? (AC-45, PD-40)
+
+O log é o *stdout* do contêiner `vllm` das 3 réplicas do `vllm-server`. Cada requisição cai numa só réplica,
+por isso os comandos leem as três (`-l app=vllm-server --prefix`; o prefixo diz qual *pod* atendeu). Por padrão
+a `v0.19.1` grava `[confirmado em logs-analysis/]`:
+- uma linha de acesso por requisição (IP de origem, método, caminho, status), sem *prompt*, parâmetros nem
+  *tokens*: `"POST /v1/chat/completions HTTP/1.1" 200 OK`. O IP é o do Kong; o IP de quem chamou está no log do Kong;
+- a cada 10 s, o resumo do motor: `Avg prompt throughput ... Running: N reqs, Waiting: N reqs, GPU KV cache
+  usage ... Prefix cache hit rate`.
+
+Servidor `sabdiia01` ou `02` (em 03 o `kubectl` falha), bash:
+
+```bash
+# requisições ao vivo nas 3 réplicas, sem as probes (Ctrl+C só para a leitura) [não executado]
+kubectl logs -n vllms -l app=vllm-server --prefix -f --tail=20 \
+  | grep -v 'GET /health'
+
+# últimos 10 min de requisições, resumo do motor e avisos, gravados em log      [não executado]
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+{ kubectl logs -n vllms -l app=vllm-server --prefix --since=10m --tail=-1 \
+    | grep -E 'POST /v1|Avg prompt throughput|WARNING|ERROR' | tail -60
+} 2>&1 | tee vllm-req-$(hostname -s)-$(date +%F-%H%M).log
+
+# que opções de log por requisição (prompt, parâmetros) a versão em uso tem
+# [executado 2026-11-26 com -A2, sem log gravado: a v0.19.1 tem --enable-log-requests /
+#  --no-enable-log-requests, --max-log-len e --uvicorn-log-level (default: info); -A2 cortou as descrições]
+# (ligar grava dados dos usuários no log e exige editar o manifesto)
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+kubectl exec -n vllms deploy/vllm-server -c vllm -- \
+  vllm serve --help=all 2>&1 | grep -iE -A8 'log-req|max-log-len|uvicorn-log' \
+  | tee vllm-help-log-$(hostname -s)-$(date +%F-%H%M).log
+
+# de que IP veio a chamada: log do Kong, sem as checagens de status [executado 2026-11-07, Bloco K2]
+kubectl logs -n kong deploy/kong-gateway --tail=200 | grep -v 'GET /status' | tail -20 | cut -c1-250
+```
+
+Ligar a linha `Received request <id>: params: ...` (sem o texto) e testar o `X-Request-Id` pelo Kong: Blocos G5,
+G5-kong e G5-ver de [runbooks/acesso-aplicacoes-d05.md](runbooks/acesso-aplicacoes-d05.md) (reserva, não aplicado;
+PD-40 encerrada em 2026-11-26).
+
+Números agregados (requisições/s, latência, fila) estão nas métricas do Grafana
+([runbooks/observabilidade-d05.md](runbooks/observabilidade-d05.md)), não no log.
 
 ### Qual é a versão do vLLM?
 

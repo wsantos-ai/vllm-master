@@ -1,0 +1,219 @@
+== sabdiia01  2026-12-04T12:41:33-03:00  Q2: nó depois da queda de energia (só leitura)
+
+### 1. boot e kernel
+ 12:41:33 up 13 min,  4 users,  load average: 1.23, 0.78, 0.46
+         system boot  2026-12-04 12:27
+reboot   system boot  6.12.0-208.112.5 Fri Dec  4 12:27:43 2026   still running
+shutdown system down  6.12.0-208.112.5 Fri Dec  4 11:52:38 2026 - Fri Dec  4 12:27:43 2026  (00:35)
+reboot   system boot  6.12.0-208.112.5 Mon Nov 30 10:30:32 2026 - Fri Dec  4 11:52:38 2026 (4+01:22)
+shutdown system down  6.12.0-207.111.5 Mon Nov 30 10:24:21 2026 - Mon Nov 30 10:30:32 2026  (00:06)
+reboot   system boot  6.12.0-207.111.5 Fri Nov 27 16:03:00 2026 - Mon Nov 30 10:24:21 2026 (2+18:21)
+shutdown system down  6.12.0-207.111.5 Fri Nov 27 09:23:11 2026 - Fri Nov 27 16:03:00 2026  (06:39)
+reboot   system boot  6.12.0-207.111.5 Wed Oct 28 00:52:32 2026 - Fri Nov 27 09:23:11 2026 (30+08:30)
+shutdown system down  6.12.0-207.111.5 Wed Oct 28 00:48:52 2026 - Wed Oct 28 00:52:32 2026  (00:03)
+kernel em uso: 6.12.0-208.112.5.4.el9uek.x86_64   (ficha §2, 2026-10-28: 6.12.0-207.111.5.6.el9uek)
+kernel padrão do próximo boot: /boot/vmlinuz-6.12.0-208.112.5.4.el9uek.x86_64
+
+### 2. GPU e driver no host
+Fri Dec  4 12:41:33 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.173.02             Driver Version: 580.173.02     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100S-PCIE-32GB          Off |   00000000:05:00.0 Off |                    0 |
+| N/A   30C    P0             25W /  250W |       0MiB /  32768MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA RTX 2000 Ada Gene...    Off |   00000000:43:00.0 Off |                  Off |
+| 30%   29C    P8              7W /   70W |       0MiB /  16380MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+name, pci.bus_id, driver_version, persistence_mode, ecc.mode.current
+Tesla V100S-PCIE-32GB, 00000000:05:00.0, 580.173.02, Disabled, Enabled
+NVIDIA RTX 2000 Ada Generation, 00000000:43:00.0, 580.173.02, Disabled, Disabled
+pid, process_name, used_gpu_memory [MiB]
+nvidia_uvm           3981312  6
+nvidia_drm            155648  0
+nvidia_modeset       1937408  1 nvidia_drm
+nvidia              111702016  42 nvidia_uvm,nvidia_modeset
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/kernel/drivers/platform/x86/nvidia-wmi-ec-backlight.ko.xz
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/kernel/drivers/video/fbdev/nvidia/nvidiafb.ko.xz
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/weak-updates/nvidia-peermem.ko
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/extra/nvidia.ko.xz
+/lib/modules/6.12.0-208.112.5.4.el9uek.x86_64/extra/nvidia-uvm.ko.xz
+nvidia/580.173.02, 6.12.0-207.111.5.6.el9uek.x86_64, x86_64: installed
+nvidia/580.173.02, 6.12.0-208.112.5.4.el9uek.x86_64, x86_64: installed
+05:00.0 3D controller [0302]: NVIDIA Corporation GV100GL [Tesla V100S PCIe 32GB] [10de:1df6] (rev a1)
+43:00.0 VGA compatible controller [0300]: NVIDIA Corporation AD107GL [RTX 2000 / 2000E Ada Generation] [10de:28b0] (rev a1)
+43:00.1 Audio device [0403]: NVIDIA Corporation AD107 High Definition Audio Controller [10de:22be] (rev a1)
+-- kernel: mensagens NVRM/Xid desde o boot
+Dec 04 12:27:41 sabdiia01 kernel: NVRM: loading NVIDIA UNIX x86_64 Kernel Module  580.173.02  Tue Jun 23 08:38:17 UTC 2026
+-- motivo de queda de clock (AC-17)
+    Clocks Event Reasons
+        Idle                                           : Active
+        Applications Clocks Setting                    : Not Active
+        SW Power Cap                                   : Not Active
+        HW Slowdown                                    : Not Active
+            HW Thermal Slowdown                        : Not Active
+            HW Power Brake Slowdown                    : Not Active
+        Sync Boost                                     : Not Active
+        SW Thermal Slowdown                            : Not Active
+        Display Clock Setting                          : Not Active
+    Clocks Event Reasons Counters
+        SW Power Capping                               : 83731803 us
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : 0 us
+
+### 3. serviços
+kubelet              active / enabled
+containerd           active / enabled
+nvidia-persistenced  inactive / disabled
+chronyd              active / enabled
+docker               inactive / Failed to get unit file state for docker.service: No such file or directory
+podman               inactive / disabled
+-- unidades em falha
+
+### 4. kubelet desde o boot: linhas de erro (klog E....), últimas 40
+Dec 04 12:39:18 sabdiia01 kubelet[7405]: E1204 12:39:18.731190    7405 generic.go:308] "GenericPLEG: Unable to retrieve pods" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/con
+Dec 04 12:39:19 sabdiia01 kubelet[7405]: E1204 12:39:19.731727    7405 remote_runtime.go:435] "ListPodSandbox with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:19 sabdiia01 kubelet[7405]: E1204 12:39:19.731803    7405 generic.go:308] "GenericPLEG: Unable to retrieve pods" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/con
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.373516    7405 remote_runtime.go:435] "ListPodSandbox with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.373581    7405 kubelet_pods.go:1308] "Error listing containers" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/container
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.373597    7405 kubelet.go:2856] "Failed cleaning pods" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/containerd.sock: c
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.463061    7405 remote_runtime.go:594] "ListContainers with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.463150    7405 container_log_manager.go:154] "Failed to rotate container logs" err="failed to list containers: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialin
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.648930    7405 remote_image.go:387] "ImageFsInfo from image service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containe
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.648951    7405 eviction_manager.go:305] "Eviction manager: failed to get summary stats" err="failed to get imageFs stats: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error w
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.731974    7405 remote_runtime.go:435] "ListPodSandbox with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.732017    7405 generic.go:308] "GenericPLEG: Unable to retrieve pods" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/con
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.844152    7405 remote_runtime.go:889] "Status from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/container
+Dec 04 12:39:20 sabdiia01 kubelet[7405]: E1204 12:39:20.844210    7405 kubelet.go:3328] "Container runtime sanity check failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/c
+Dec 04 12:39:21 sabdiia01 kubelet[7405]: E1204 12:39:21.506139    7405 remote_runtime.go:724] "ExecSync cmd from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/con
+Dec 04 12:39:21 sabdiia01 kubelet[7405]: E1204 12:39:21.506248    7405 remote_runtime.go:724] "ExecSync cmd from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/con
+Dec 04 12:39:21 sabdiia01 kubelet[7405]: E1204 12:39:21.506305    7405 remote_runtime.go:724] "ExecSync cmd from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/con
+Dec 04 12:39:21 sabdiia01 kubelet[7405]: E1204 12:39:21.733163    7405 remote_runtime.go:435] "ListPodSandbox with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:21 sabdiia01 kubelet[7405]: E1204 12:39:21.733223    7405 generic.go:308] "GenericPLEG: Unable to retrieve pods" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/con
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.373103    7405 remote_runtime.go:435] "ListPodSandbox with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.373185    7405 kubelet_pods.go:1308] "Error listing containers" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/container
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.373201    7405 kubelet.go:2856] "Failed cleaning pods" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/containerd.sock: c
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.548080    7405 remote_runtime.go:594] "ListContainers with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.548141    7405 log_metrics.go:72] "Failed to get pod stats" err="failed to get pod or container map: failed to list all containers: rpc error: code = Unavailable desc = connection error: desc = \"transpor
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.548638    7405 remote_runtime.go:594] "ListContainers with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.733408    7405 remote_runtime.go:435] "ListPodSandbox with filter from runtime service failed" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial uni
+Dec 04 12:39:22 sabdiia01 kubelet[7405]: E1204 12:39:22.733468    7405 generic.go:308] "GenericPLEG: Unable to retrieve pods" err="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/con
+Dec 04 12:39:24 sabdiia01 kubelet[7405]: E1204 12:39:24.372502    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:24 sabdiia01 kubelet[7405]: E1204 12:39:24.372602    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:24 sabdiia01 kubelet[7405]: E1204 12:39:24.372640    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:24 sabdiia01 kubelet[7405]: E1204 12:39:24.991763    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:25 sabdiia01 kubelet[7405]: E1204 12:39:25.129895    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:25 sabdiia01 kubelet[7405]: E1204 12:39:25.129938    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:25 sabdiia01 kubelet[7405]: E1204 12:39:25.129962    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:25 sabdiia01 kubelet[7405]: E1204 12:39:25.747062    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:25 sabdiia01 kubelet[7405]: E1204 12:39:25.747128    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:25 sabdiia01 kubelet[7405]: E1204 12:39:25.747153    7405 kubelet_pods.go:2968] "Unknown runtime handler" runtimeHandlerName="nvidia"
+Dec 04 12:39:38 sabdiia01 kubelet[7405]: E1204 12:39:38.823002    7405 kubelet_pods.go:2226] "failed to read memory cgroup config for the pod" err="failed to read memory.max for cgroup /sys/fs/cgroup/kubepods.slice/kubepods-besteffort.slice/kubepods-besteffort
+Dec 04 12:39:38 sabdiia01 kubelet[7405]: E1204 12:39:38.823058    7405 kubelet_pods.go:2231] "failed to read memory cgroup limits for the pod" err="failed to read cpu.max file for cgroup /sys/fs/cgroup/kubepods.slice/kubepods-besteffort.slice/kubepods-besteffo
+Dec 04 12:41:02 sabdiia01 kubelet[7405]: E1204 12:41:02.851226    7405 conn.go:353] "Error on socket receive" err="read tcp 192.168.50.151:10250->192.168.50.150:54094: use of closed network connection"
+-- containerd: error/fatal desde o boot, últimas 15
+Dec 04 12:39:00 sabdiia01 containerd[2103]: time="2026-12-04T12:39:00.997875605-03:00" level=error msg="RunPodSandbox for name:\"gpu-feature-discovery-9q4lm\"  uid:\"fb05582d-26f6-4fc7-8cd8-def2323f51a3\"  namespace:\"gpu-operator\"  attempt:10 failed, error" 
+Dec 04 12:39:01 sabdiia01 containerd[2103]: time="2026-12-04T12:39:01.006752075-03:00" level=error msg="failed to get sandbox runtime handler \"3eb63ba96eb56d72ca46e72a61cdfa7d9b49deaceede7d04d53952b7386bfec4\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:01 sabdiia01 containerd[2103]: time="2026-12-04T12:39:01.214291274-03:00" level=error msg="failed to get sandbox runtime handler \"2fbc65d0c3e57c24c0eb7dcee34896f5b2a5542704d60b5598081f6a3bdf1d10\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:01 sabdiia01 containerd[2103]: time="2026-12-04T12:39:01.216595869-03:00" level=error msg="RunPodSandbox for name:\"nvidia-device-plugin-daemonset-2wxf2\"  uid:\"f89e6c4b-f8e8-4bfd-b425-6df4b9ff6220\"  namespace:\"gpu-operator\"  attempt:10 failed
+Dec 04 12:39:01 sabdiia01 containerd[2103]: time="2026-12-04T12:39:01.774428883-03:00" level=error msg="failed to get sandbox runtime handler \"a4db8c81827efbf11fbed40eb285774f6ed9a0a91697b76493c3d0fe7c403977\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:01 sabdiia01 containerd[2103]: time="2026-12-04T12:39:01.782865554-03:00" level=error msg="RunPodSandbox for name:\"nvidia-dcgm-exporter-xglh6\"  uid:\"91ba9b94-d225-4bed-9974-a5ccbfe35322\"  namespace:\"gpu-operator\"  attempt:10 failed, error" e
+Dec 04 12:39:02 sabdiia01 containerd[2103]: time="2026-12-04T12:39:02.822642054-03:00" level=error msg="failed to get sandbox runtime handler \"a4db8c81827efbf11fbed40eb285774f6ed9a0a91697b76493c3d0fe7c403977\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:02 sabdiia01 containerd[2103]: time="2026-12-04T12:39:02.824732818-03:00" level=error msg="RunPodSandbox for name:\"nvidia-dcgm-exporter-xglh6\"  uid:\"91ba9b94-d225-4bed-9974-a5ccbfe35322\"  namespace:\"gpu-operator\"  attempt:10 failed, error" e
+Dec 04 12:39:11 sabdiia01 containerd[2103]: time="2026-12-04T12:39:11.513796797-03:00" level=error msg="failed to get sandbox runtime handler \"7fc80a5ad673f8a07d9d949d06bc989552f6e6bc1707e8674b463cfc43b9ad3c\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:11 sabdiia01 containerd[2103]: time="2026-12-04T12:39:11.515841757-03:00" level=error msg="RunPodSandbox for name:\"nvidia-operator-validator-zcqsk\"  uid:\"d2c7cb7c-533b-488f-b8dd-ef3c92ed2ec4\"  namespace:\"gpu-operator\"  attempt:10 failed, err
+Dec 04 12:39:14 sabdiia01 containerd[2103]: time="2026-12-04T12:39:14.701861041-03:00" level=error msg="failed to get sandbox runtime handler \"3eb63ba96eb56d72ca46e72a61cdfa7d9b49deaceede7d04d53952b7386bfec4\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:14 sabdiia01 containerd[2103]: time="2026-12-04T12:39:14.720639904-03:00" level=error msg="failed to get sandbox runtime handler \"cb295cc0901850ed419010293aa874cfec2edcf124590c66eedff8900e3d9568\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:14 sabdiia01 containerd[2103]: time="2026-12-04T12:39:14.722944108-03:00" level=error msg="RunPodSandbox for name:\"gpu-feature-discovery-9q4lm\"  uid:\"fb05582d-26f6-4fc7-8cd8-def2323f51a3\"  namespace:\"gpu-operator\"  attempt:10 failed, error" 
+Dec 04 12:39:14 sabdiia01 containerd[2103]: time="2026-12-04T12:39:14.911135897-03:00" level=error msg="failed to get sandbox runtime handler \"2fbc65d0c3e57c24c0eb7dcee34896f5b2a5542704d60b5598081f6a3bdf1d10\"" error="no runtime for \"nvidia\" is configured"
+Dec 04 12:39:14 sabdiia01 containerd[2103]: time="2026-12-04T12:39:14.913072107-03:00" level=error msg="RunPodSandbox for name:\"nvidia-device-plugin-daemonset-2wxf2\"  uid:\"f89e6c4b-f8e8-4bfd-b425-6df4b9ff6220\"  namespace:\"gpu-operator\"  attempt:10 failed
+
+### 5. swap, relógio, disco, memória
+swap ativo: 0 dispositivo(s)
+Reference ID    : C8A00008 (a.ntp.br)
+System time     : 0.000114487 seconds slow of NTP time
+Leap status     : Normal
+               Local time: Fri 2026-12-04 12:41:40 -03
+System clock synchronized: yes
+Filesystem           Size  Used Avail Use% Mounted on
+/dev/mapper/ol-root  631G  213G  419G  34% /
+/dev/mapper/ol-home  200G  174G   27G  87% /home
+/dev/mapper/ol-root  631G  213G  419G  34% /
+               total        used        free      shared  buff/cache   available
+Mem:             503           7         492           0           5         495
+Swap:              0           0           0
+
+### 6. pesos do Nemo no hostPath e imagens no containerd
+drwxr-xr-x 4 root root 28 Nov  3 15:44 /var/lib/vllm-estudo/hf-cache
+revisão: 04d8a90549d23fc6bd7f642064003592df51e9b3
+23G	/var/lib/vllm-estudo/hf-cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407/snapshots/04d8a90549d23fc6bd7f642064003592df51e9b3
+REF                                                                                                                           TYPE                                                      DIGEST          
+docker.io/vllm/vllm-openai:v0.19.0                                                                                            application/vnd.docker.distribution.manifest.list.v2+json sha256:d9a5c1c16
+docker.io/vllm/vllm-openai:v0.19.1                                                                                            application/vnd.docker.distribution.manifest.list.v2+json sha256:2622f38a0
+docker.io/vllm/vllm-openai:v0.5.4                                                                                             application/vnd.docker.distribution.manifest.v2+json      sha256:7ab0cf7b2
+docker.io/vllm/vllm-openai@sha256:2622f38a0aa646c15ccc27bd5033911a58fd94ac69fd8f86aba0692d77cfe5b9                            application/vnd.docker.distribution.manifest.list.v2+json sha256:2622f38a0
+docker.io/vllm/vllm-openai@sha256:7ab0cf7b287876cec65752a1b7ac99790ecd2a609da80c4d1dd1fbeaf987abf6                            application/vnd.docker.distribution.manifest.v2+json      sha256:7ab0cf7b2
+docker.io/vllm/vllm-openai@sha256:d9a5c1c1614c959fde8d2a4d68449db184572528a6055afdd0caf1e66fb51504                            application/vnd.docker.distribution.manifest.list.v2+json sha256:d9a5c1c16
+
+### 7. NFS e rede
+TARGET                    SOURCE
+/mnt/nfs/SABDIIAK8S_NFS01 [2801:80:f8c:302::aa]:/SABDIIAK8S_NFS01
+montagens NFS: 1
+[2801:80:f8c:302::aa]:/SABDIIAK8S_NFS01 /mnt/nfs/SABDIIAK8S_NFS01  nfs4      defaults,nfsvers=4,nolock  0 0
+bond1            UP             
+bond1.20@bond1   UP             
+bond1.302@bond1  UP             2801:80:f8c:302:c8:1f:66fa:fe55/64 fe80::cf1e:84bf:e2d5:b5de/64 
+bond1.500@bond1  UP             192.168.50.151/24 2801:80:f8c:500:f6fc:1654:20c2:1090/64 fe80::3a1:2840:37f:313d/64 
+bond0            UP             
+-- bond0
+MII Status: up
+Slave Interface: eno1
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: eno2
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: eno3
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: eno4
+MII Status: up
+Speed: 1000 Mbps
+Slave Interface: enp65s0f0
+MII Status: up
+Speed: 100 Mbps
+Slave Interface: enp65s0f1
+MII Status: up
+Speed: 1000 Mbps
+-- bond1
+MII Status: up
+Slave Interface: enp4s0f0
+MII Status: up
+Speed: 10000 Mbps
+Slave Interface: enp4s0f1
+MII Status: up
+Speed: 10000 Mbps
+Slave Interface: enp66s0f0
+MII Status: up
+Speed: 10000 Mbps
+Slave Interface: enp66s0f1
+MII Status: up
+Speed: 10000 Mbps
+
+### 8. Ray de volta no host? (AC-19, D-07)
+nenhum processo ray
+portas 6379/8265/10001 fechadas
+docker: failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory;
+podman: 

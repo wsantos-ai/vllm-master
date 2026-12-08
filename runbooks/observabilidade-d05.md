@@ -626,7 +626,8 @@ procuram `D05TesteEmail`: para testar o e-mail hoje, use o N.
 | | `VllmFila` | fila > 0 numa réplica por 5 min | warning |
 | | `VllmKvCacheAlto` | *KV cache* > 80 % por 5 min | warning |
 | | `VllmPreempcoes` | alguma preempção em 10 min | warning |
-| | `VllmLatenciaAlta` | p95 ponta a ponta > 25 s por 10 min | warning |
+| | `VllmLatenciaAlta` | p95 por chamada > 25 s **e** ao menos 20 chamadas em 10 min (piso desde 2026-11-30, A3), por 10 min | warning |
+| | `VllmFilaLonga` | p95 da espera na fila > 10 s numa réplica, por 10 min (desde 2026-11-30, A3) | warning |
 | GPU | `GpuEstrangulada` | SM < 1000 MHz com uso > 50 %, por 2 min | critical |
 | | `GpuQuente` | > 80 °C por 5 min | warning |
 | | `GpuSemMetricas` | DCGM em menos de 3 nós, por 5 min | warning |
@@ -717,7 +718,7 @@ repositório; *webhook* aceitou e `d05-alertas configured`. As regras novas (com
 1ª leitura, 2 s depois do `apply`: o "esperou 15 s" do log conta a volta do laço, não espera real. As 11 regras estão `ok`
 e `inactive`. O Alertmanager está com a rota e o *receiver* `d05-email`, e nenhum alerta `D05` está disparando.
 
-### A-confere — As 11 regras avaliadas (servidor `sabdiia01`, bash; só leitura)
+### A-confere — As regras avaliadas (11 até 2026-11-30, 12 desde o A3) (servidor `sabdiia01`, bash; só leitura)
 
 **Expectativa:** as 11 com `health` `ok`; estado `inactive`, salvo carga ou GPU quente no momento.
 
@@ -735,6 +736,70 @@ for g in json.load(sys.stdin)["data"]["groups"]:
             print("  ", r["name"], r.get("health"), r.get("state"), r.get("lastError", ""))'
 } 2>&1 | tee d05-a-confere-$(hostname -s)-$(date +%F-%H%M).log
 ```
+
+### A3 — Latência com piso de volume e espera na fila (servidor `sabdiia01`, bash; 2026-11-30)
+
+**Por quê (AC-48).** Em 2026-11-30, `VllmLatenciaAlta` disparou duas vezes com 1 a 5 chamadas em 10 min e nunca mais
+de 1 simultânea por réplica. O p95 era o da chamada mais longa: leitura de *prompts* de até 13.513 *tokens*
+([L1](../logs-analysis/l1-alertas-latencia-sabdiia01-2026-11-30-1144.log)). Escolha do usuário (opção 3):
+- `VllmLatenciaAlta` só dispara com ao menos 20 chamadas em 10 min;
+- nova regra `VllmFilaLonga`: p95 da espera na fila (`vllm:request_queue_time_seconds`) > 10 s numa réplica.
+
+Os dois limiares são escolha de operação, sem medida. A métrica de fila e o cruzamento com `kube_pod_info` são os
+mesmos dos painéis (Bloco G). Passam a ser 12 regras.
+
+**Cópia e desfazer:** a seção 0 grava `d05-alertas-antes-<data>.yaml` (o objeto do *cluster*). Para desfazer, envie a
+versão anterior do repositório e aplique-a. No notebook, use o **Git Bash**, não o PowerShell: no 5.1, o `>` grava em
+UTF-16. Rode `git -C /c/www/vllm-master show HEAD:configs/d05-alertas.yaml > /tmp/d05-alertas.yaml` e envie esse arquivo
+por `scp` para `/home/utec/vllm-estudo/`. Depois, no servidor, `kubectl apply -f d05-alertas.yaml`.
+
+**Antes:** envie o arquivo novo com o `scp` do Bloco A (topo desta seção).
+
+**Expectativa (escrita antes):**
+- `--dry-run=server` aceita;
+- `d05-alertas configured`;
+- em até ~2 min, o grupo `d05-vllm` com 6 regras, `VllmFilaLonga` entre elas, todas `ok`;
+- `VllmLatenciaAlta` e `VllmFilaLonga` `inactive`, porque o tráfego de agora é baixo;
+- 12 regras `d05` no total.
+
+```bash
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+{ echo "== $(hostname -s)  $(date -Is)  D-05 A3: piso na latência e VllmFilaLonga (AC-48)"
+  [ "$(hostname -s)" = sabdiia01 ] || { echo "ABORTA: este bloco é para sabdiia01"; exit 1; }
+  command -v python3 >/dev/null || { echo "ABORTA: sem python3"; exit 1; }
+  NS=vllms; M=d05-alertas.yaml; NOVO=VllmFilaLonga
+  [ -f $M ] || { echo "ABORTA: $M ausente; envie o arquivo"; exit 1; }
+  grep -q "$NOVO" $M || { echo "ABORTA: $M antigo (sem $NOVO); envie o arquivo novo"; exit 1; }
+  sha256sum $M
+  echo "### 0. cópia do que está no cluster   $(date +%T)"
+  kubectl get prometheusrule d05-alertas -n $NS -o yaml > d05-alertas-antes-$(date +%F-%H%M).yaml
+  ls -l d05-alertas-antes-*.yaml | tail -1
+  echo "### 1. validação e aplicação   $(date +%T)"
+  kubectl apply --dry-run=server -f $M || { echo "ABORTA: o cluster recusou as regras"; exit 1; }
+  kubectl apply -f $M
+  echo "### 2. regras carregadas? (até 5 min)   $(date +%T)"
+  B="/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:9090/proxy/api/v1"
+  for i in $(seq 1 20); do
+    kubectl get --raw "$B/rules" | grep -q "\"name\":\"$NOVO\"" && break; sleep 15; done
+  echo "laço: $i volta(s)"
+  kubectl get --raw "$B/rules" > d05-regras.json
+  python3 -c 'import json
+n = 0
+for g in json.load(open("d05-regras.json"))["data"]["groups"]:
+    if not g["name"].startswith("d05"): continue
+    for r in g["rules"]:
+        n += 1
+        print(g["name"], r["name"], r.get("health"), r.get("state"), r.get("lastError", ""))
+print(n, "regras d05")'
+  rm -f d05-regras.json
+} 2>&1 | tee d05-a3-$(hostname -s)-$(date +%F-%H%M).log
+```
+
+**Resultado (2026-11-30 12:22, [log](../logs-analysis/d05-a3-sabdiia01-2026-11-30-1222.log)):** `sha256` igual ao do
+repositório, cópia gravada, *webhook* aceitou, `configured`. Em ~15 s havia 12 regras `d05`. As de `d05-gpu` e `d05-kong`
+estavam `ok`/`inactive`, e as 6 de `d05-vllm` `unknown`: o grupo recarregado ainda não tinha sido avaliado, como no
+A de 2026-11-10. **A-confere de 12:27 ([log](../logs-analysis/d05-a-confere-sabdiia01-2026-11-30-1227.log)):** as 12 `ok`
+e `inactive`, sem `lastError`.
 
 ### Onde os alertas aparecem no Grafana
 
@@ -1238,6 +1303,201 @@ passo 0.
 cd /home/utec/vllm-estudo && C=$(ls -t d05-alertas-antes-*.yaml | head -1) && echo "cópia: $C"
 helm rollback monitoring 6 -n monitoring --wait --timeout 10m && kubectl replace -f "$C"
 ```
+
+### M5 — Troca o servidor de e-mail para `smtp.abdi.com.br:25`, sem autenticação (servidor `sabdiia01`, bash)
+
+Pedido do usuário (2026-11-17). *Values*: [d05-alertmanager-email-values.yaml](../configs/d05-alertmanager-email-values.yaml).
+O cabeçalho do arquivo registra o que foi conferido no código da `v0.34.0` [F-060]: sem usuário, o Alertmanager não autentica.
+Com `smtp_require_tls: false`, ele não tenta STARTTLS e a mensagem vai sem TLS. As chaves de autenticação vão como
+`null`, porque com `--reuse-values` a chave ausente manteria o valor da revisão anterior. O passo 2 confere isso.
+Destinatários e rota não mudam. Envie antes (notebook, PowerShell):
+
+```powershell
+$u = Read-Host "Usuário com que você entra no sabdiia01"
+$c = "C:\www\vllm-master\configs"
+scp "$c\d05-alertmanager-email-values.yaml" "$c\d05-alerta-teste.yaml" "${u}@192.168.50.151:/home/utec/vllm-estudo/"
+```
+
+**Expectativa (escrita antes):** sem edição fora do Helm; nova revisão `deployed` (8, se nada mudou desde o N); a
+configuração carregada sem reiniciar o *pod*, com `smtp_smarthost: smtp.abdi.com.br:25`, `smtp_require_tls: false` e
+sem `smtp_auth_username` nem `smtp_auth_password_file`. `TesteEmail` fica ativo. O contador `notifications_total` de
+e-mail sobe 1 e as falhas não sobem. Se o *pod* não alcançar `smtp.abdi.com.br:25` (DNS ou *firewall*), as falhas
+sobem e o log do Alertmanager mostra o erro de conexão. Se as caixas `@abdi.com.br` passarem a receber, o servidor
+novo resolve a entrega interna `[hipótese]`.
+
+```bash
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+{ echo "== $(hostname -s)  $(date -Is)  D-05 M5: smtp.abdi.com.br:25 sem autenticação"
+  [ "$(hostname -s)" = sabdiia01 ] || { echo "ABORTA: este bloco é para sabdiia01"; exit 1; }
+  NS=monitoring; REL=monitoring; V=d05-alertmanager-email-values.yaml; T=d05-alerta-teste.yaml
+  P=alertmanager-monitoring-kube-prometheus-alertmanager-0; TS=$(date +%F-%H%M)
+  for F in $V $T; do [ -f $F ] || { echo "ABORTA: $F ausente; envie os arquivos"; exit 1; }; done
+  grep -q 'smtp.abdi.com.br:25' $V || { echo "ABORTA: $V antigo"; exit 1; }
+  sha256sum $V $T
+  B="/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:9090/proxy/api/v1"
+  A="/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-alertmanager:9093/proxy"
+  Q='%7B__name__%3D~%22alertmanager_notification.%2A%22%2Cintegration%3D%22email%22%7D'
+  conta() { kubectl get --raw "$B/query?query=$Q" | python3 -c 'import json,sys
+for r in json.load(sys.stdin)["data"]["result"]:
+    m = r["metric"]
+    if m["__name__"].endswith("_total") and (float(r["value"][1]) or not m.get("reason")):
+        print(m["__name__"], m.get("reason", ""), r["value"][1])'; }
+  smtp() { kubectl get --raw "$A/api/v2/status" | python3 -c 'import json,sys
+for l in json.load(sys.stdin)["config"]["original"].splitlines():
+    if l.strip().startswith("smtp_"): print(l)'; }
+  echo "### 0. cópia, configuração e contadores antes   $(date +%T)"
+  ( umask 077; helm get values $REL -n $NS -o yaml > monitoring-values-antes-$TS.yaml )
+  smtp; conta
+  echo "### 1. edições fora do Helm? (AC-41)   $(date +%T)"
+  ULT=$(helm history $REL -n $NS | awk '$0 ~ /deployed/ {print $1}' | tail -1)
+  helm get manifest $REL -n $NS --revision $ULT > monitoring-manifest-rev$ULT.yaml
+  D=$(kubectl diff -f monitoring-manifest-rev$ULT.yaml 2>&1 | grep -E '^[-+] ' \
+    | grep -vE 'generation:|resourceVersion|creationTimestamp')
+  [ -z "$D" ] || { echo "$D" | head -30; echo "ABORTA: há edição fora do Helm"; exit 1; }
+  echo "revisão $ULT: nenhuma diferença; desfazer = helm rollback $REL $ULT -n $NS"
+  echo "### 2. helm upgrade   $(date +%T)"
+  REPO=https://prometheus-community.github.io/helm-charts
+  helm upgrade $REL kube-prometheus-stack --repo $REPO \
+    --version 91.3.0 -n $NS --reuse-values -f $V --wait --timeout 10m \
+    || { echo "FALHOU o upgrade; pode ter aplicado parte (AC-41): traga o log"; exit 1; }
+  helm history $REL -n $NS | tail -2 | cut -c1-100
+  for i in $(seq 1 12); do
+    kubectl get --raw "$A/api/v2/status" 2>/dev/null | grep -q 'smtp.abdi.com.br:25' && break; sleep 15; done
+  echo "configuração nova após $(( (i-1)*15 )) s"
+  kubectl get pod $P -n $NS -o wide
+  smtp
+  smtp | grep -q smtp_auth_ && echo "ATENÇÃO: a autenticação continua na configuração (o null não apagou)"
+  echo "### 3. teste   $(date +%T) = $(date -u +%T) UTC"
+  kubectl apply -f $T
+  for i in $(seq 1 16); do
+    kubectl get --raw "$A/api/v2/alerts?filter=alertname%3D%22TesteEmail%22" \
+      | grep -q '"state":"active"' && break; sleep 15; done
+  echo "ativo às $(date -u +%T) UTC"; sleep 120
+  kubectl logs -n $NS $P -c alertmanager --since=5m 2>&1 \
+    | grep -iE 'error|warn|notify|smtp|email|tls|dial' | tail -10 | cut -c1-400
+  kubectl delete -f $T
+  echo "### 4. contadores depois (a coleta é a cada 30 s)   $(date +%T)"; sleep 45; conta
+} 2>&1 | tee d05-m5-$(hostname -s)-$(date +%F-%H%M).log
+```
+
+Confira as três caixas (e o *lixo eletrônico* do Hotmail) por volta do horário UTC do passo 3 menos 3 h. O "resolvido"
+chega uns 5 min depois.
+
+**M5-desfazer** (servidor `sabdiia01`, bash): volta a `correio.abdi.com.br:587` com senha. A revisão é a que o passo 1
+imprimiu na linha "desfazer" (7, se nada mudou desde o N); o secret da senha não foi apagado.
+
+```bash
+helm history monitoring -n monitoring | tail -3 | cut -c1-100
+helm rollback monitoring 7 -n monitoring --wait --timeout 10m
+```
+
+**Resultado (2026-11-17 17:50, [log](../logs-analysis/d05-m5-sabdiia01-2026-11-17-1750.log)):** revisão 7 sem edição fora
+do Helm; revisão 8 `deployed`. A configuração nova foi carregada em 30 s, sem reiniciar o *pod*, com
+`smtp.abdi.com.br:25` e `smtp_require_tls: false`. **Mas `smtp_auth_username` e `smtp_auth_password_file` continuaram
+lá**: com `--reuse-values`, o `null` não apagou as chaves, que voltaram da revisão 7 (§9). **O log para logo depois de
+criar a regra de teste** porque foi copiado antes do fim (usuário). O bloco terminou sozinho: no passo 0 do M5b, a regra
+já não existia. O log do Alertmanager trazido pelo M5b mostra o envio do M5 recusado em todas as tentativas (2 a 16,
+das 20:52:55 às 20:57:37 UTC) com `create SMTP client: 554 "Policy violation..."`.
+
+### M5b — Tira a autenticação com `""` e repete o teste (servidor `sabdiia01`, bash)
+
+Os *values* agora mandam `smtp_auth_username: ""` e `smtp_auth_password_file: ""`. Com `--reuse-values`, um valor vazio
+substitui o da revisão anterior. Com o usuário vazio, o Alertmanager não autentica [F-060]. O passo 0 mostra o que o M5
+deixou: se a regra de teste ainda existe, o bloco a apaga, e também mostra o log do Alertmanager dos últimos 40 min, que
+cobre o envio do M5 com a configuração mista (porta 25 sem TLS, com usuário e senha). Envie antes (notebook, PowerShell):
+
+```powershell
+$u = Read-Host "Usuário com que você entra no sabdiia01"
+$c = "C:\www\vllm-master\configs"
+scp "$c\d05-alertmanager-email-values.yaml" "$c\d05-alerta-teste.yaml" "${u}@192.168.50.151:/home/utec/vllm-estudo/"
+```
+
+**Expectativa (escrita antes):** revisão 8 sem edição fora do Helm; revisão 9 `deployed`; configuração com
+`smtp.abdi.com.br:25`, `smtp_require_tls: false` e **nenhuma** linha `smtp_auth_`. Se o servidor exigir autenticação
+na porta 25, as falhas sobem e o log mostra a recusa. Se o *pod* não alcançar `smtp.abdi.com.br:25`, aparece o erro de
+conexão. Se der certo, `notifications_total` de e-mail sobe 1 e as falhas não sobem.
+
+```bash
+mkdir -p /home/utec/vllm-estudo && cd /home/utec/vllm-estudo
+{ echo "== $(hostname -s)  $(date -Is)  D-05 M5b: smtp.abdi.com.br:25, autenticação vazia"
+  [ "$(hostname -s)" = sabdiia01 ] || { echo "ABORTA: este bloco é para sabdiia01"; exit 1; }
+  NS=monitoring; REL=monitoring; V=d05-alertmanager-email-values.yaml; T=d05-alerta-teste.yaml
+  P=alertmanager-monitoring-kube-prometheus-alertmanager-0; TS=$(date +%F-%H%M)
+  for F in $V $T; do [ -f $F ] || { echo "ABORTA: $F ausente; envie os arquivos"; exit 1; }; done
+  grep -q 'smtp_auth_username: ""' $V || { echo "ABORTA: $V antigo"; exit 1; }
+  sha256sum $V $T
+  B="/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:9090/proxy/api/v1"
+  A="/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-alertmanager:9093/proxy"
+  Q='%7B__name__%3D~%22alertmanager_notification.%2A%22%2Cintegration%3D%22email%22%7D'
+  conta() { kubectl get --raw "$B/query?query=$Q" | python3 -c 'import json,sys
+for r in json.load(sys.stdin)["data"]["result"]:
+    m = r["metric"]
+    if m["__name__"].endswith("_total") and (float(r["value"][1]) or not m.get("reason")):
+        print(m["__name__"], m.get("reason", ""), r["value"][1])'; }
+  smtp() { kubectl get --raw "$A/api/v2/status" | python3 -c 'import json,sys
+for l in json.load(sys.stdin)["config"]["original"].splitlines():
+    if l.strip().startswith("smtp_"): print(l)'; }
+  echo "### 0. o que o M5 deixou   $(date +%T) = $(date -u +%T) UTC"
+  kubectl get prometheusrule d05-alerta-teste -n vllms 2>&1
+  kubectl delete -f $T --ignore-not-found
+  kubectl logs -n $NS $P -c alertmanager --since=40m 2>&1 \
+    | grep -iE 'error|warn|notify|smtp|email|tls|dial|auth' | tail -15 | cut -c1-400
+  ( umask 077; helm get values $REL -n $NS -o yaml > monitoring-values-antes-$TS.yaml )
+  smtp; conta
+  echo "### 1. edições fora do Helm? (AC-41)   $(date +%T)"
+  ULT=$(helm history $REL -n $NS | awk '$0 ~ /deployed/ {print $1}' | tail -1)
+  helm get manifest $REL -n $NS --revision $ULT > monitoring-manifest-rev$ULT.yaml
+  D=$(kubectl diff -f monitoring-manifest-rev$ULT.yaml 2>&1 | grep -E '^[-+] ' \
+    | grep -vE 'generation:|resourceVersion|creationTimestamp')
+  [ -z "$D" ] || { echo "$D" | head -30; echo "ABORTA: há edição fora do Helm"; exit 1; }
+  echo "revisão $ULT: nenhuma diferença; desfazer = helm rollback $REL $ULT -n $NS"
+  echo "### 2. helm upgrade   $(date +%T)"
+  REPO=https://prometheus-community.github.io/helm-charts
+  helm upgrade $REL kube-prometheus-stack --repo $REPO \
+    --version 91.3.0 -n $NS --reuse-values -f $V --wait --timeout 10m >/dev/null \
+    || { echo "FALHOU o upgrade; pode ter aplicado parte (AC-41): traga o log"; exit 1; }
+  helm history $REL -n $NS | tail -2 | cut -c1-100
+  for i in $(seq 1 12); do
+    kubectl get --raw "$A/api/v2/status" 2>/dev/null | grep -q 'smtp_auth_' || break; sleep 15; done
+  echo "configuração nova após $(( (i-1)*15 )) s"
+  smtp
+  smtp | grep -q smtp_auth_ && { echo "ABORTA: a autenticação continua; teste não feito"; exit 1; }
+  echo "### 3. teste   $(date +%T) = $(date -u +%T) UTC"
+  kubectl apply -f $T
+  for i in $(seq 1 16); do
+    kubectl get --raw "$A/api/v2/alerts?filter=alertname%3D%22TesteEmail%22" \
+      | grep -q '"state":"active"' && break; sleep 15; done
+  echo "ativo às $(date -u +%T) UTC"; sleep 120
+  kubectl logs -n $NS $P -c alertmanager --since=5m 2>&1 \
+    | grep -iE 'error|warn|notify|smtp|email|tls|dial|auth' | tail -10 | cut -c1-400
+  kubectl delete -f $T
+  echo "### 4. contadores depois (a coleta é a cada 30 s)   $(date +%T)"; sleep 45; conta
+  echo "== fim   $(date +%T)"
+} 2>&1 | tee d05-m5b-$(hostname -s)-$(date +%F-%H%M).log
+```
+
+O bloco leva uns 6 min. Só copie o log depois da linha `== fim`. O desfazer é a linha "desfazer" do passo 1
+(revisão 8: porta 25 com a autenticação antiga) ou o M5-desfazer (revisão 7: `correio.abdi.com.br:587`).
+
+**Resultado (2026-11-17 17:57, [log](../logs-analysis/d05-m5b-sabdiia01-2026-11-17-1757.log)):** revisão 8 sem edição fora
+do Helm; revisão 9 `deployed`. Em 30 s, a configuração carregada ficou sem nenhuma linha `smtp_auth_` (o `""` funcionou),
+com `smtp.abdi.com.br:25` e `smtp_require_tls: false`. **O servidor de e-mail recusou todas as tentativas**, sem e com
+autenticação: `create SMTP client: 554 "Policy violation. Email Session ID: {...}"`. Os contadores do Alertmanager para
+e-mail ficaram assim: `requests_failed_total` 22 → 45, `notifications_failed_total{reason="other"}` 2 (as mensagens
+do M5 e do M5b, abandonadas) e nenhuma entrega.
+
+**Onde a recusa acontece** [F-060]: `create SMTP client` é o erro de `smtp.NewClient`, que só lê a saudação do
+servidor logo depois de abrir a conexão. Antes dele não sai nenhum comando: nem `HELO`, nem autenticação, nem remetente.
+O `554` é a resposta à conexão. A conexão TCP com `smtp.abdi.com.br:25` foi aberta (DNS e rota funcionam), e o servidor
+**recusa o IP de origem** antes de qualquer conversa `[hipótese: regra de *relay*/conexão por IP]`. Nem TLS, nem senha,
+nem remetente muda isso. O IP de origem é o do nó do *pod* do Alertmanager, hoje `sabdiia02`, 192.168.50.152, por
+causa do NAT do Calico `[hipótese: como no dth, nib-dth em d05-consumidores.txt]`. O *pod* pode mudar de nó, então a
+liberação precisa valer para os três nós: 192.168.50.150, .151 e .152.
+
+**Estado depois do M5b: nenhum alerta sai por e-mail**, nem para o Hotmail. Para voltar a `correio.abdi.com.br:587`
+enquanto a infraestrutura não libera o *relay*, use o M5-desfazer (revisão 7). Para quem administra o correio: conexões de
+192.168.50.152 a `smtp.abdi.com.br:25` recusadas com `554 Policy violation`, de 20:52:55 a 21:00:13 UTC de 2026-11-17;
+exemplos de Session ID `{6AFCBEA7-10-727CAB83-F5E0D12D}` e `{6AFCC05D-7A-89F62849-DD9FFB34}`.
 
 
 ### M-desfazer — Volta o Alertmanager ao `'null'` (servidor `sabdiia01`, bash)

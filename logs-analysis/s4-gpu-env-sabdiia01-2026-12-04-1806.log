@@ -1,0 +1,3 @@
+== sabdiia01  2026-12-04T18:06:26-03:00  S4: NVIDIA_VISIBLE_DEVICES vale sem pedir GPU?
+kubectl: kubectl is /usr/bin/kubectl; KUBECONFIG=<vazio>
+ABORTA: kubectl não alcança o cluster. Rode com: ( source ./s4-gpu-env.sh ) ...

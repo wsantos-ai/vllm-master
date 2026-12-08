@@ -1,0 +1,9 @@
+== sabdiia01  2026-11-30T11:14:15-03:00  confirmação final (só leitura)
+NAME                                 READY   STATUS    RESTARTS   AGE     IP               NODE        NOMINATED NODE   READINESS GATES
+embeddings-bge-m3-69d45887b5-q5dzm   1/1     Running   0          94m     10.244.182.136   sabdiia02   <none>           <none>
+vllm-server-8bc76db4-m5l9n           1/1     Running   0          2d16h   10.244.50.185    sabdiia03   <none>           <none>
+vllm-server-8bc76db4-npqk8           1/1     Running   0          94m     10.244.179.101   sabdiia01   <none>           <none>
+vllm-server-8bc76db4-vf442           1/1     Running   0          6m53s   10.244.182.186   sabdiia02   <none>           <none>
+NAME                ADDRESSTYPE   PORTS   ENDPOINTS                                     AGE
+vllm-server-ggf5b   IPv4          8000    10.244.50.185,10.244.179.101,10.244.182.186   22d
+(nenhuma linha acima = todos os pods Running e prontos)

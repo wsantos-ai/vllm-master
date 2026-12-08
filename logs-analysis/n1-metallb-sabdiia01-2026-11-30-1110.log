@@ -1,0 +1,44 @@
+== sabdiia01  2026-11-30T11:10:39-03:00  N1: MetalLB bond0.500+bond1.500 (autorizado: admin, 2026-11-10)
+### 0. cópia
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"metallb.io/v1beta1","kind":"L2Advertisement","metadata":{"annotations":{},"name":"advert","namespace":"metallb-system"},"spec":{"interfaces":["bond0.500"],"ipAddressPools":["pool-publico"]}}
+  creationTimestamp: "2026-09-18T20:44:14Z"
+  generation: 2
+  name: advert
+  namespace: metallb-system
+  resourceVersion: "2346277"
+  uid: cf5f94c2-065a-473f-b6bf-b2977e7b7b25
+spec:
+  interfaces:
+  - bond0.500
+  ipAddressPools:
+  - pool-publico
+
+### 1. patch (desfazer: interfaces só ["bond0.500"])
+l2advertisement.metallb.io/advert patched
+["bond0.500","bond1.500"]
+
+### 2. eventos de anúncio, 45 s depois
+--- kong/kong-gateway-proxy
+  Type     Reason          Age                  From             Message
+  ----     ------          ----                 ----             -------
+  Normal   nodeAssigned    58m (x17 over 2d6h)  metallb-speaker  announcing from node "sabdiia01" with protocol "layer2"
+  Warning  announceFailed  6m24s                metallb-speaker  the interfaces specified by LB IP "192.168.50.161" doesn't exist in assigned node "sabdiia02" with protocol "layer2"
+  Normal   nodeAssigned    45s (x2 over 6m24s)  metallb-speaker  announcing from node "sabdiia02" with protocol "layer2"
+--- monitoring/monitoring-grafana
+Events:
+  Type     Reason          Age                  From             Message
+  ----     ------          ----                 ----             -------
+  Warning  announceFailed  7m14s (x8 over 93m)  metallb-speaker  the interfaces specified by LB IP "192.168.50.162" doesn't exist in assigned node "sabdiia03" with protocol "layer2"
+  Normal   nodeAssigned    45s (x9 over 93m)    metallb-speaker  announcing from node "sabdiia03" with protocol "layer2"
+
+### 3. speakers
+NAME                          READY   STATUS    RESTARTS        AGE   IP               NODE        NOMINATED NODE   READINESS GATES
+controller-5d66678cc4-lcgsw   1/1     Running   0               58m   10.244.182.156   sabdiia02   <none>           <none>
+speaker-92kh5                 1/1     Running   13 (66m ago)    33d   192.168.50.152   sabdiia02   <none>           <none>
+speaker-cjqcl                 1/1     Running   11 (40m ago)    33d   192.168.50.151   sabdiia01   <none>           <none>
+speaker-swxl8                 1/1     Running   6 (2d15h ago)   34d   192.168.50.150   sabdiia03   <none>           <none>
